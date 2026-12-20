@@ -125,6 +125,13 @@
     }
     .fade-in { animation: fadeIn 0.18s ease-out forwards; }
 
+    @keyframes rankRevealPop {
+      0% { opacity: 0; transform: scale(0.84) translateY(12px); }
+      65% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .rank-reveal-anim { animation: rankRevealPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
     @keyframes bounceDot {
       0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
       40% { transform: translateY(-4px); opacity: 1; }
@@ -686,15 +693,15 @@
           <div>
             <label class="block text-xs t-muted mb-1" data-i18n="rel_type">Tipo de relación</label>
             <select id="np-relation" required class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent">
-              <option value="conocido">Conocid@ (Cobre)</option>
-              <option value="amistad">Amistad (Hierro)</option>
-              <option value="ligue">Ligue (Oro)</option>
-              <option value="pareja">Pareja (Diamante)</option>
-              <option value="familiar">Familiar (Elemental)</option>
-            </select>
-          </div>
+            <option value="conocido">Conocid@</option>
+            <option value="amistad">Amistad</option>
+            <option value="ligue">Ligue</option>
+            <option value="pareja">Pareja</option>
+            <option value="familiar">Familiar</option>
+          </select>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl t-elevated border t-border text-xs t-text" data-i18n="cancel">Cancelar</button>
           <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="create">Crear</button>
         </div>
@@ -827,6 +834,23 @@
         <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl t-elevated border t-border text-xs t-text" data-i18n="cancel">Cerrar</button>
         <button onclick="saveSettings()" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="save">Guardar</button>
       </div>
+    </div>
+
+    <!-- MODAL 10: REVELACIÓN DE RANGO AL CREAR EXPEDIENTE -->
+    <div id="modal-rank-reveal" class="hidden w-full max-w-sm t-card border t-border rounded-2xl p-6 text-center space-y-4 rank-reveal-anim">
+      <div class="text-[11px] font-semibold uppercase tracking-widest accent-text">Expediente sellado</div>
+      <div class="flex justify-center">
+        <div id="rr-badge" class="p-3 rounded-2xl t-input border t-border shadow-inner"></div>
+      </div>
+      <div class="space-y-1">
+        <div id="rr-name" class="text-lg font-bold t-text"></div>
+        <div id="rr-rank-title" class="text-xs font-semibold accent-text"></div>
+      </div>
+      <blockquote id="rr-quote" class="text-xs t-text italic leading-relaxed px-3 py-2.5 rounded-xl t-input border t-border"></blockquote>
+      <p id="rr-meaning" class="text-[11px] t-muted leading-relaxed"></p>
+      <button onclick="closeAllModals()" class="w-full py-2.5 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition">
+        Entrar al expediente
+      </button>
     </div>
 
   </div>
@@ -1158,11 +1182,51 @@
     // 3. RANKS SYSTEM (COBRE, HIERRO, ORO, DIAMANTE, ELEMENTAL) + AVATARS
     // =========================================================================
     const RANKS = {
-      conocido: { key: 'conocido', relLabel: 'Conocid@', rankName: 'Cobre', img: 'Cobre.png', color: '#CD7F32', next: 'amistad' },
-      amistad: { key: 'amistad', relLabel: 'Amistad', rankName: 'Hierro', img: 'Hierro.png', color: '#8A929A', next: 'ligue' },
-      ligue: { key: 'ligue', relLabel: 'Ligue', rankName: 'Oro', img: 'Oro.png', color: '#EAB308', next: 'pareja' },
-      pareja: { key: 'pareja', relLabel: 'Pareja', rankName: 'Diamante', img: 'Diamante.png', color: '#38BDF8', next: null },
-      familiar: { key: 'familiar', relLabel: 'Familiar', rankName: 'Elemental', img: 'Elemental.png', color: '#F97316', next: null }
+      conocido: {
+        key: 'conocido', relLabel: 'Conocid@', rankName: 'Cobre', img: 'Cobre.png', color: '#CD7F32', next: 'amistad',
+        quote: 'Todo vínculo real empieza con una chispa discreta; observa antes de entregar.',
+        meaning: 'Relación en etapa inicial de reconocimiento y presencia.',
+        rankSpecialMeaning: 'El Cobre representa el metal base: conduce con honestidad lo mínimo necesario para evaluar reciprocidad sin exponerte de más.',
+        reqTargetBalance: 65,
+        reqUserBalance: 60,
+        promotionGuide: 'Para ascender a Amistad (Hierro), el balance del expediente debe llegar al 65% y tu balance personal propio al 60%, sosteniendo respuestas consistentes y sin alertas activas.'
+      },
+      amistad: {
+        key: 'amistad', relLabel: 'Amistad', rankName: 'Hierro', img: 'Hierro.png', color: '#8A929A', next: 'ligue',
+        quote: 'La lealtad no se presume en palabras: se forja cuando el clima cambia.',
+        meaning: 'Vínculo de confianza mutua, código compartido y apoyo lateral.',
+        rankSpecialMeaning: 'El Hierro simboliza estructura y resistencia: soporta fricciones, desacuerdos y silencios sin fracturar el respeto.',
+        reqTargetBalance: 72,
+        reqUserBalance: 68,
+        promotionGuide: 'Si el vínculo evoluciona hacia Ligue (Oro), se requiere 72% de balance en el expediente y 68% en tu balance personal, con tensión sana y reciprocidad verificable.'
+      },
+      ligue: {
+        key: 'ligue', relLabel: 'Ligue', rankName: 'Oro', img: 'Oro.png', color: '#EAB308', next: 'pareja',
+        quote: 'El deseo vale más cuando no mendiga atención; el ritmo manda.',
+        meaning: 'Dinámica de atracción, exploración y química en construcción.',
+        rankSpecialMeaning: 'El Oro exige calibración: brilla cuando hay interés mutuo real, pero pierde valor si se sobreinvierte por ansiedad.',
+        reqTargetBalance: 78,
+        reqUserBalance: 74,
+        promotionGuide: 'Para consolidar como Pareja (Diamante), el expediente debe alcanzar 78% de balance y tu balance personal 74%, demostrando coherencia entre discurso y hechos.'
+      },
+      pareja: {
+        key: 'pareja', relLabel: 'Pareja', rankName: 'Diamante', img: 'Diamante.png', color: '#38BDF8', next: null,
+        quote: 'Lo que se pule bajo presión no se rompe: se vuelve transparente.',
+        meaning: 'Compromiso afectivo, proyecto compartido y exclusividad acordada.',
+        rankSpecialMeaning: 'El Diamante encarna claridad y dureza bajo tensión: exige límites firmes, vulnerabilidad cuidada y cero juegos de poder.',
+        reqTargetBalance: 100,
+        reqUserBalance: 100,
+        promotionGuide: 'Es el pináculo romántico del sistema. Su ascenso real es de mantenimiento: sostener ≥78% en el expediente y ≥74% en tu balance personal.'
+      },
+      familiar: {
+        key: 'familiar', relLabel: 'Familiar', rankName: 'Elemental', img: 'Elemental.png', color: '#F97316', next: null,
+        quote: 'Las raíces no se eligen, pero la distancia sana sí se construye.',
+        meaning: 'Lazo de origen o parentesco con historia previa inevitable.',
+        rankSpecialMeaning: 'Elemental reúne tierra, fuego y aire: honra el origen sin sacrificar tu criterio, paz mental ni límites adultos.',
+        reqTargetBalance: 100,
+        reqUserBalance: 100,
+        promotionGuide: 'Rango especial no lineal: no asciende por competencia ni conquista, sino por madurez emocional (balance del expediente ≥70% y balance personal ≥70%).'
+      }
     };
 
     function getFallbackRankSvg(relKey, sizeClass) {
@@ -1522,6 +1586,17 @@
       renderMiEspacio();
     }
 
+    function openRankRevealModal(profile) {
+      const rank = RANKS[profile.relation] || RANKS.conocido;
+      const badge = document.getElementById('rr-badge');
+      if (badge) badge.innerHTML = renderRankBadge(profile.relation, 'w-16 h-16');
+      document.getElementById('rr-name').textContent = profile.name;
+      document.getElementById('rr-rank-title').textContent = `Rango ${rank.rankName} · ${rank.relLabel}`;
+      document.getElementById('rr-quote').textContent = `“${rank.quote}”`;
+      document.getElementById('rr-meaning').textContent = `${rank.meaning} ${rank.rankSpecialMeaning}`;
+      openModal('modal-rank-reveal');
+    }
+
     function openModal(modalId) {
       const backdrop = document.getElementById('modal-backdrop');
       if (!backdrop) return;
@@ -1728,6 +1803,18 @@
       }).join('');
     }
 
+    function renderNotificationBadge() {
+      const badge = document.getElementById('notif-badge');
+      if (!badge) return;
+      const pendingCount = (state.profiles || []).filter(p => p && p.pendingUpgrade).length;
+      if (pendingCount > 0) {
+        badge.textContent = String(pendingCount);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
     function renderActiveTabContent() {
       ['chat', 'perfil', 'arsenal', 'conflictos', 'bitacora'].forEach(id => {
         const sec = document.getElementById(`tab-${id}`);
@@ -1870,8 +1957,8 @@
       state.activeSpace = 'expedientes';
       state.activeTab = 'chat';
       saveState();
-      closeAllModals();
       renderAll();
+      openRankRevealModal(newProf);
       showToast(`Expediente de ${name} creado.`);
     }
 
@@ -1886,778 +1973,105 @@
     }
 
     // =========================================================================
-    // 7. CHAT, SIMULATOR & GEMINI AI INTEGRATION
+    // 10. MI ESPACIO (PERFIL PERSONAL + BITÁCORA PERSONAL + RANGOS)
     // =========================================================================
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    function ensureMeRanksSection() {
+      const viewMe = document.getElementById('view-miespacio');
+      const switcher = viewMe?.querySelector(':scope > div:first-child');
+      if (switcher && !document.getElementById('me-tab-rangos')) {
+        switcher.className = 'grid grid-cols-3 gap-1 p-1 rounded-2xl t-card border t-border max-w-md';
+        const btn = document.createElement('button');
+        btn.id = 'me-tab-rangos';
+        btn.className = 'py-2 px-3 rounded-xl text-xs font-semibold transition';
+        btn.textContent = 'Rangos';
+        btn.onclick = () => setMeTab('rangos');
+        switcher.appendChild(btn);
+      }
+
+      if (viewMe && !document.getElementById('me-section-rangos')) {
+        const sec = document.createElement('section');
+        sec.id = 'me-section-rangos';
+        sec.className = 'hidden space-y-4';
+        viewMe.appendChild(sec);
+      }
     }
 
-    function formatMarkdownSimple(text) {
-      return escapeHtml(text)
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\n/g, '<br>');
-    }
+    function renderRangosCatalog() {
+      const sec = document.getElementById('me-section-rangos');
+      if (!sec) return;
 
-    function renderChat() {
-      const p = getActiveProfile();
-      const box = document.getElementById('chat-messages');
-      const simBanner = document.getElementById('simulator-banner');
-      if (simBanner) simBanner.classList.toggle('hidden', !state.simulatorMode);
-      if (!box) return;
+      const userBalance = state.profiles.length
+        ? Math.round(state.profiles.reduce((s, p) => s + p.balance, 0) / state.profiles.length)
+        : 0;
 
-      box.innerHTML = p.messages.map(m => {
-        const isUser = m.role === 'user';
+      const cardsHtml = Object.values(RANKS).map(r => {
+        const nextRank = r.next ? RANKS[r.next] : null;
+        const reqBlock = nextRank
+          ? `Meta para subir a <strong>${nextRank.rankName} (${nextRank.relLabel})</strong>: balance del expediente ≥ <strong>${r.reqTargetBalance}%</strong> y tu balance personal ≥ <strong>${r.reqUserBalance}%</strong>.`
+          : `Estado de madurez: ${r.promotionGuide}`;
+
         return `
-          <div class="flex ${isUser ? 'justify-end' : 'justify-start'} fade-in">
-            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border ${isUser ? 'accent-bg' : 't-card t-border t-text'}">
-              ${m.image ? `<img src="${m.image}" class="max-w-[200px] rounded-xl mb-2 border border-white/15" alt="Captura" />` : ''}
-              <div>${formatMarkdownSimple(m.text)}</div>
+          <article class="t-card border t-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="p-2 rounded-xl t-input border t-border shrink-0">
+                ${renderRankBadge(r.key, 'w-12 h-12')}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold t-text">${r.relLabel}</div>
+                <div class="text-xs font-semibold accent-text">Rango ${r.rankName}</div>
+              </div>
             </div>
-          </div>
+            <blockquote class="text-xs t-text italic px-3 py-2 rounded-xl t-input border t-border">“${r.quote}”</blockquote>
+            <div class="space-y-1.5 text-xs">
+              <p class="t-text"><strong class="t-muted">Significado de la relación:</strong> ${r.meaning}</p>
+              <p class="t-text"><strong class="t-muted">Significado del rango:</strong> ${r.rankSpecialMeaning}</p>
+              <p class="t-muted leading-relaxed">${reqBlock}</p>
+            </div>
+          </article>
         `;
       }).join('');
 
-      if (isAILoading) {
-        box.innerHTML += `
-          <div class="flex justify-start">
-            <div class="t-card border t-border rounded-2xl px-4 py-3 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
-              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
-              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
-            </div>
+      sec.innerHTML = `
+        <div class="t-card border t-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold t-text">Catálogo de Rangos y Ascenso</h2>
+            <p class="text-xs t-muted">Subir de rango exige cumplir simultáneamente el porcentaje del expediente y tu propio balance personal.</p>
           </div>
-        `;
-      }
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function handleImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      try {
-        attachedImageBase64 = await compressImageFile(file, 900, 0.8);
-        document.getElementById('image-preview-thumb').src = attachedImageBase64;
-        document.getElementById('image-preview-container').classList.remove('hidden');
-      } catch (e) {
-        showToast('No se pudo adjuntar la captura.');
-      }
-    }
-
-    function clearAttachedImage() {
-      attachedImageBase64 = null;
-      document.getElementById('chat-image-input').value = '';
-      document.getElementById('image-preview-container').classList.add('hidden');
-    }
-
-    function buildSystemPrompt(profile) {
-      const rank = RANKS[profile.relation] || RANKS.amistad;
-      const isRomance = profile.relation === 'ligue' || profile.relation === 'pareja';
-      const langMap = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', it: 'Italiano', de: 'Deutsch' };
-      const langName = langMap[state.settings.lang] || 'Español';
-      const regRule = state.settings.register === 'formal'
-        ? 'Usa un registro FORMAL, claro y respetuoso, sin modismos excesivos.'
-        : 'Usa un registro INFORMAL, cercano, directo y natural con el usuario.';
-
-      const framework = isRomance
-        ? 'Combina "El Arte de la Seducción" (tensión, ritmo, no perseguir) con "Modelos" y "Maneras de amar" (honestidad emocional, apego sano).'
-        : 'Combina "Las 48 leyes del poder" (dinámicas de poder, igualar inversión, escasez) con "Comunicación No Violenta" y Dale Carnegie (calidez genuina, límites sanos).';
-
-      return `Actúa como Fulcro, estratega interpersonal realista. Responde siempre en ${langName}. ${regRule}
-Marco de referencia: ${framework}
-Persona del expediente: ${profile.name} (${profile.gender}), Relación: ${rank.relLabel} (Rango ${rank.rankName}), Nivel de balance actual: ${profile.balance}%.
-Estilo de voz del usuario con esta persona: ${profile.voiceStyle || 'Natural y directo'}.
-Reglas clave:
-- Párrafos cortos y directos, cero sermones ni menús de opciones múltiples.
-- Si es un análisis de chat nuevo, pregunta primero "¿Qué le contestarías por instinto y por qué?" antes de dar la respuesta final.
-- Acepta cortes tajantes o silencio cuando la dignidad lo amerite.
-- Al sugerir textos para enviar, imita exactamente el estilo natural del usuario.
-${state.simulatorMode ? 'MODO SIMULADOR EN PERSONA ACTIVO: Interpreta directamente a ' + profile.name + ' en una escena realista cara a cara. No rompas el personaje hasta que el usuario termine la escena.' : ''}`;
-    }
-
-    async function callGeminiAPI(promptText, systemInstruction, imageBase64 = null) {
-      const apiKey = (state.settings.apiKey || '').trim();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const parts = [{ text: promptText }];
-      if (imageBase64) {
-        const cleanData = imageBase64.split(',')[1];
-        parts.push({ inlineData: { mimeType: 'image/jpeg', data: cleanData } });
-      }
-
-      const payload = {
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: 'user', parts }]
-      };
-
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) {
-            if (attempt < delays.length && (res.status === 429 || res.status >= 500)) {
-              await new Promise(r => setTimeout(r, delays[attempt]));
-              continue;
-            }
-            return null;
-          }
-          const data = await res.json();
-          return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-        } catch (err) {
-          if (attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-            continue;
-          }
-          return null;
-        }
-      }
-      return null;
-    }
-
-    function generateLocalFallbackReply(profile, userText) {
-      if (state.simulatorMode) {
-        return `(${profile.name} te mira en silencio un segundo antes de responder): "Bueno, tampoco es para que te pongas así... ¿de verdad crees que fue para tanto?"\n\n*(Modo demo local: responde en el momento o pulsa "Terminar y evaluar".)*`;
-      }
-      const lower = userText.toLowerCase();
-      if (lower.includes('instinto') || lower.includes('contestaría') || profile.messages.length > 2) {
-        return `Buen filtro. Lo importante aquí con **${profile.name}** es no sobreexplicar ni ceder terreno por ansiedad.\n\nMantén una respuesta breve en tu propia voz, iguala su nivel de inversión y deja espacio para ver si responde con hechos.\n\n*(Conecta tu API Key en el candado superior para análisis completo con Gemini).*`;
-      }
-      return `Entendido. Antes de darte una dirección concreta con **${profile.name}**, dime: **¿qué le contestarías tú ahorita por instinto y por qué?**\n\nAsí pulimos tu propia voz y evitamos sonar artificiales.`;
-    }
-
-    async function handleChatSubmit(event) {
-      event.preventDefault();
-      if (isAILoading) return;
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text && !attachedImageBase64) return;
-
-      const p = getActiveProfile();
-      const imgToSend = attachedImageBase64;
-      p.messages.push({ role: 'user', text: text || '[Captura adjunta]', image: imgToSend });
-      input.value = '';
-      clearAttachedImage();
-      isAILoading = true;
-      saveState();
-      renderChat();
-
-      try {
-        const historyText = p.messages.slice(-8).map(m => `${m.role === 'user' ? 'Usuario' : 'Fulcro'}: ${m.text}`).join('\n');
-        const aiReply = await callGeminiAPI(historyText, buildSystemPrompt(p), imgToSend);
-        p.messages.push({ role: 'ai', text: aiReply || generateLocalFallbackReply(p, text) });
-        autoRecalculateBalance(p);
-      } catch (err) {
-        p.messages.push({ role: 'ai', text: generateLocalFallbackReply(p, text) });
-      } finally {
-        isAILoading = false;
-        saveState();
-        renderAll();
-      }
-    }
-
-    function autoRecalculateBalance(profile) {
-      const vals = Object.values(profile.radar || {});
-      const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 5;
-      const activeConflicts = (profile.conflicts || []).filter(c => c.status === 'activos').length;
-      const computed = Math.max(10, Math.min(98, Math.round(avg * 10 - activeConflicts * 4)));
-      profile.balance = computed;
-
-      const rank = RANKS[profile.relation];
-      if (rank && rank.next && computed >= 65 && !profile.pendingUpgrade) {
-        const nextRank = RANKS[rank.next];
-        profile.pendingUpgrade = {
-          from: rank.key,
-          to: nextRank.key,
-          reason: `El balance con ${profile.name} llegó a ${computed}%. Puedes elevar el vínculo de ${rank.relLabel} (${rank.rankName}) a ${nextRank.relLabel} (${nextRank.rankName}) o conservarlo.`
-        };
-      }
-    }
-
-    function startSimulator() {
-      const p = getActiveProfile();
-      state.simulatorMode = true;
-      p.messages.push({
-        role: 'ai',
-        text: `**Escena en persona iniciada con ${p.name}:**\n\nSe cruzan de imprevisto y, después de un saludo corto, notas cierta tensión en su tono: *"Oye, últimamente andas muy desaparecido, ¿todo bien o ya te aburriste?"*\n\nResponde tal como lo dirías cara a cara.`
-      });
-      saveState();
-      renderChat();
-    }
-
-    async function endSimulatorAndEvaluate() {
-      const p = getActiveProfile();
-      state.simulatorMode = false;
-      isAILoading = true;
-      renderChat();
-      try {
-        const recent = p.messages.slice(-6).map(m => `${m.role}: ${m.text}`).join('\n');
-        const evalPrompt = `Evalúa mi desempeño en la escena en persona anterior con ${p.name}. Dime en 3 puntos breves: coherencia, postura y qué detalle de tono o lenguaje corporal mejorarlo.\n\n${recent}`;
-        const reply = await callGeminiAPI(evalPrompt, buildSystemPrompt(p));
-        p.messages.push({
-          role: 'ai',
-          text: reply || `**Evaluación del simulador:**\n\n1. Mantuviste una postura clara sin justificarte de más.\n2. Sostén una pausa de 2 segundos antes de contestar en persona para proyectar calma.\n3. Recuerda mantener contacto visual relajado al cerrar el tema.`
-        });
-      } catch (e) {
-        p.messages.push({ role: 'ai', text: 'Simulador cerrado. Buen ejercicio para sostener postura sin pantalla.' });
-      } finally {
-        isAILoading = false;
-        saveState();
-        renderAll();
-      }
-    }
-
-    async function syncProfileWithAI() {
-      const p = getActiveProfile();
-      const btn = document.getElementById('btn-sync-ai');
-      if (btn) btn.disabled = true;
-      showToast('Sincronizando análisis...');
-      try {
-        const prompt = `Basado en el historial con ${p.name}, devuelve ÚNICAMENTE un JSON válido con este formato: {"radar":{"Reciprocidad":7,"Apertura":7,"Limites":6,"Reactividad":6,"Inversion":7},"learned":"una frase breve sobre un patrón observado"}.\nHistorial:\n${p.messages.slice(-8).map(m => m.text).join('\n')}`;
-        const raw = await callGeminiAPI(prompt, 'Devuelve solo JSON válido sin bloques markdown.');
-        if (raw) {
-          const match = raw.match(/\{[\s\S]*\}/);
-          if (match) {
-            const parsed = JSON.parse(match[0]);
-            if (parsed.radar) p.radar = { ...p.radar, ...parsed.radar };
-            if (parsed.learned && !p.learned.includes(parsed.learned)) p.learned.unshift(parsed.learned);
-          }
-        }
-        autoRecalculateBalance(p);
-        saveState();
-        renderAll();
-        showToast('Balance y radar actualizados.');
-      } catch (e) {
-        autoRecalculateBalance(p);
-        saveState();
-        renderAll();
-        showToast('Balance recalculado localmente.');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    // =========================================================================
-    // 8. PERFIL, RADAR SVG, ARSENAL, CONFLICTOS & BITÁCORA
-    // =========================================================================
-    function renderRadarSVG(svgId, labels, values) {
-      const svg = document.getElementById(svgId);
-      if (!svg) return;
-      const cx = 160, cy = 135, maxR = 88;
-      const count = labels.length;
-      const angleStep = (Math.PI * 2) / count;
-
-      let gridHtml = '';
-      [0.25, 0.5, 0.75, 1].forEach(scale => {
-        const pts = labels.map((_, i) => {
-          const a = i * angleStep - Math.PI / 2;
-          return `${(cx + Math.cos(a) * maxR * scale).toFixed(1)},${(cy + Math.sin(a) * maxR * scale).toFixed(1)}`;
-        }).join(' ');
-        gridHtml += `<polygon points="${pts}" fill="none" stroke="var(--grid-line)" stroke-width="1" />`;
-      });
-
-      let axesHtml = '';
-      let labelHtml = '';
-      const dataPts = labels.map((lbl, i) => {
-        const a = i * angleStep - Math.PI / 2;
-        const xEnd = cx + Math.cos(a) * maxR;
-        const yEnd = cy + Math.sin(a) * maxR;
-        axesHtml += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="var(--grid-line)" stroke-width="1" />`;
-
-        const lx = cx + Math.cos(a) * (maxR + 22);
-        const ly = cy + Math.sin(a) * (maxR + 18);
-        labelHtml += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--text-muted)" font-size="10" font-weight="600">${lbl}</text>`;
-
-        const ratio = Math.max(0.1, Math.min(1, (values[i] || 5) / 10));
-        return `${(cx + Math.cos(a) * maxR * ratio).toFixed(1)},${(cy + Math.sin(a) * maxR * ratio).toFixed(1)}`;
-      }).join(' ');
-
-      svg.innerHTML = `
-        ${gridHtml}
-        ${axesHtml}
-        <polygon points="${dataPts}" fill="rgba(var(--accent-rgb), 0.25)" stroke="var(--accent-text)" stroke-width="2" />
-        ${labelHtml}
+          <div class="px-3 py-2 rounded-xl t-input border t-border text-xs shrink-0">
+            Tu balance actual: <strong class="accent-text">${userBalance}%</strong>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cardsHtml}</div>
       `;
     }
 
-    function renderPerfil() {
-      const p = getActiveProfile();
-      const rank = RANKS[p.relation] || RANKS.amistad;
-
-      const idCard = document.getElementById('perfil-identity-card');
-      if (idCard) {
-        idCard.innerHTML = `
-          <div class="flex items-center gap-3">
-            ${renderAvatarHtml(p, 'w-14 h-14', 'text-lg')}
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-base font-bold t-text">${escapeHtml(p.name)}</h2>
-                ${renderRankBadge(p.relation, 'w-6 h-6')}
-              </div>
-              <div class="flex flex-wrap items-center gap-2 mt-1 text-xs t-muted">
-                <span class="px-2 py-0.5 rounded-lg t-elevated border t-border font-medium">${rank.rankName} · ${rank.relLabel}</span>
-                <span>${p.gender}</span>
-                <span class="font-bold accent-text">Balance ${p.balance}%</span>
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="triggerEditActiveAvatar()" class="px-3 py-1.5 rounded-xl accent-soft-bg accent-text text-xs font-semibold">Cambiar foto</button>
-            ${p.avatar ? `<button onclick="removeActiveAvatar()" class="px-2.5 py-1.5 rounded-xl t-elevated border t-border text-xs text-red-500">Quitar</button>` : ''}
-            <button onclick="deleteActiveProfile()" class="px-2.5 py-1.5 rounded-xl t-elevated border t-border text-xs text-red-500" title="Eliminar expediente">🗑</button>
-          </div>
-        `;
-      }
-
-      const keys = ['Reciprocidad', 'Apertura', 'Limites', 'Reactividad', 'Inversion'];
-      const displayLabels = ['Reciprocidad', 'Apertura', 'Límites', 'Ego/Reac.', 'Inversión'];
-      const vals = keys.map(k => p.radar?.[k] ?? 5);
-      const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-
-      document.getElementById('radar-average').textContent = avg;
-      renderRadarSVG('radar-svg', displayLabels, vals);
-
-      const metricsEl = document.getElementById('radar-metrics-list');
-      metricsEl.innerHTML = displayLabels.map((lbl, i) => `
-        <div>
-          <div class="text-[10px] t-muted truncate">${lbl}</div>
-          <div class="text-xs font-bold accent-text">${vals[i]}/10</div>
-        </div>
-      `).join('');
-
-      const learnedEl = document.getElementById('learned-list');
-      learnedEl.innerHTML = (p.learned || []).length
-        ? p.learned.map((note, idx) => `
-            <li class="p-2.5 rounded-xl t-input border t-border flex items-start justify-between gap-2">
-              <span>• ${escapeHtml(note)}</span>
-              <button onclick="removeLearnedNote(${idx})" class="t-muted hover:text-red-500 text-xs">&times;</button>
-            </li>
-          `).join('')
-        : `<li class="t-muted italic">Aún no hay patrones registrados.</li>`;
-
-      const voiceEl = document.getElementById('voice-style-input');
-      if (voiceEl) voiceEl.value = p.voiceStyle || '';
-    }
-
-    function addLearnedNote(event) {
-      event.preventDefault();
-      const input = document.getElementById('new-learned-input');
-      const val = input.value.trim();
-      if (!val) return;
-      getActiveProfile().learned.unshift(val);
-      input.value = '';
-      saveState();
-      renderPerfil();
-    }
-
-    function removeLearnedNote(idx) {
-      getActiveProfile().learned.splice(idx, 1);
-      saveState();
-      renderPerfil();
-    }
-
-    function saveVoiceStyle(val) {
-      getActiveProfile().voiceStyle = val;
-      saveState();
-    }
-
-    function renderArsenal() {
-      const p = getActiveProfile();
-      const grid = document.getElementById('arsenal-grid');
-      if (!grid) return;
-      if (!p.tactics.length) {
-        grid.innerHTML = `<div class="col-span-full t-card border t-border rounded-2xl p-6 text-center text-xs t-muted">Aún no has desbloqueado tácticas para ${escapeHtml(p.name)}.</div>`;
-        return;
-      }
-      grid.innerHTML = p.tactics.map(tac => `
-        <button onclick="openTacticDetail('${tac.id}')" class="t-card border t-border rounded-2xl p-3.5 text-left t-hover transition flex flex-col gap-2">
-          <div class="w-9 h-9 rounded-xl accent-soft-bg accent-text flex items-center justify-center text-base">${tac.icon || '⚡'}</div>
-          <div class="text-xs font-semibold t-text line-clamp-2">${escapeHtml(tac.title)}</div>
-          <div class="text-[10px] t-muted line-clamp-2">${escapeHtml(tac.how)}</div>
-        </button>
-      `).join('');
-    }
-
-    function openTacticDetail(id) {
-      const p = getActiveProfile();
-      const tac = p.tactics.find(x => x.id === id);
-      if (!tac) return;
-      document.getElementById('td-icon').textContent = tac.icon || '⚡';
-      document.getElementById('td-title').textContent = tac.title;
-      document.getElementById('td-why').textContent = tac.why;
-      document.getElementById('td-how').textContent = tac.how;
-      document.getElementById('td-when').textContent = tac.when;
-      document.getElementById('td-delete-btn').onclick = () => {
-        p.tactics = p.tactics.filter(x => x.id !== id);
-        saveState();
-        closeAllModals();
-        renderArsenal();
-      };
-      openModal('modal-tactic-detail');
-    }
-
-    function createManualTactic(event) {
-      event.preventDefault();
-      const p = getActiveProfile();
-      p.tactics.unshift({
-        id: 'tac_' + Date.now(),
-        icon: '🎯',
-        title: document.getElementById('nt-title').value.trim(),
-        why: document.getElementById('nt-why').value.trim(),
-        how: document.getElementById('nt-how').value.trim(),
-        when: document.getElementById('nt-when').value.trim()
-      });
-      event.target.reset();
-      saveState();
-      closeAllModals();
-      renderArsenal();
-      showToast('Táctica añadida al arsenal.');
-    }
-
-    async function generateTacticWithAI() {
-      const p = getActiveProfile();
-      showToast('Generando táctica...');
-      try {
-        const prompt = `Genera una táctica interpersonal realista para ${p.name} en formato JSON exacto: {"title":"...","why":"...","how":"...","when":"..."}`;
-        const raw = await callGeminiAPI(prompt, buildSystemPrompt(p));
-        let tac = {
-          id: 'tac_' + Date.now(),
-          icon: '⚡',
-          title: 'Ritmo Propio sin Ansiedad',
-          why: 'Evita ceder el control de la dinámica por urgencia emocional.',
-          how: 'Responde cuando tengas calma real, sin llenar silencios por nervios.',
-          when: 'Cuando sientas presión por obtener una respuesta rápida.'
-        };
-        if (raw) {
-          const match = raw.match(/\{[\s\S]*\}/);
-          if (match) tac = { ...tac, ...JSON.parse(match[0]) };
-        }
-        p.tactics.unshift(tac);
-        saveState();
-        renderArsenal();
-        showToast('Nueva táctica desbloqueada.');
-      } catch (e) {
-        showToast('No se pudo generar la táctica.');
-      }
-    }
-
-    function setConflictTab(tab) {
-      state.activeConflictTab = tab;
-      saveState();
-      renderConflictos();
-    }
-
-    function renderConflictos() {
-      const p = getActiveProfile();
-      const activeList = p.conflicts.filter(c => c.status === 'activos');
-      const resolvedList = p.conflicts.filter(c => c.status === 'resueltos');
-
-      document.getElementById('count-conf-activos').textContent = activeList.length;
-      document.getElementById('count-conf-resueltos').textContent = resolvedList.length;
-
-      const btnA = document.getElementById('btn-conf-activos');
-      const btnR = document.getElementById('btn-conf-resueltos');
-      btnA.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.activeConflictTab === 'activos' ? 'accent-bg' : 't-muted'}`;
-      btnR.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.activeConflictTab === 'resueltos' ? 'accent-bg' : 't-muted'}`;
-
-      const list = state.activeConflictTab === 'activos' ? activeList : resolvedList;
-      const box = document.getElementById('conflicts-container');
-      if (!list.length) {
-        box.innerHTML = `<div class="t-card border t-border rounded-2xl p-6 text-center text-xs t-muted">No hay alertas en esta sección.</div>`;
-        return;
-      }
-
-      box.innerHTML = list.map(c => `
-        <div class="t-card border t-border rounded-2xl p-4 flex items-start justify-between gap-3">
-          <div class="space-y-1">
-            <div class="text-xs font-semibold t-text">${escapeHtml(c.title)}</div>
-            <p class="text-xs t-muted leading-relaxed">${escapeHtml(c.desc)}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="toggleConflictStatus('${c.id}')" class="px-2.5 py-1 rounded-lg accent-soft-bg accent-text text-[11px] font-semibold">
-              ${c.status === 'activos' ? 'Resolver' : 'Reabrir'}
-            </button>
-            <button onclick="deleteConflict('${c.id}')" class="p-1 text-xs t-muted hover:text-red-500">&times;</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function createConflict(event) {
-      event.preventDefault();
-      const p = getActiveProfile();
-      p.conflicts.unshift({
-        id: 'cf_' + Date.now(),
-        title: document.getElementById('nc-title').value.trim(),
-        desc: document.getElementById('nc-desc').value.trim(),
-        status: 'activos',
-        date: new Date().toLocaleDateString()
-      });
-      autoRecalculateBalance(p);
-      event.target.reset();
-      saveState();
-      closeAllModals();
-      renderAll();
-      showToast('Alerta registrada.');
-    }
-
-    function toggleConflictStatus(id) {
-      const p = getActiveProfile();
-      const item = p.conflicts.find(c => c.id === id);
-      if (!item) return;
-      item.status = item.status === 'activos' ? 'resueltos' : 'activos';
-      autoRecalculateBalance(p);
-      saveState();
-      renderAll();
-    }
-
-    function deleteConflict(id) {
-      const p = getActiveProfile();
-      p.conflicts = p.conflicts.filter(c => c.id !== id);
-      autoRecalculateBalance(p);
-      saveState();
-      renderAll();
-    }
-
-    function renderBitacora() {
-      const p = getActiveProfile();
-      const out = document.getElementById('portable-summary-output');
-      if (!out) return;
-      out.value = p.portableSummary || buildLocalSummaryText(p);
-    }
-
-    function buildLocalSummaryText(p) {
-      const rank = RANKS[p.relation] || RANKS.amistad;
-      return `Resumen de seguimiento: ${p.name} (${p.gender})
-Rango: ${rank.rankName} (${rank.relLabel}) | Nivel de balance: ${p.balance}%
-Radar: Reciprocidad ${p.radar.Reciprocidad}/10, Apertura ${p.radar.Apertura}/10, Límites ${p.radar.Limites}/10, Ego/Reac. ${p.radar.Reactividad}/10, Inversión ${p.radar.Inversion}/10
-Patrones aprendidos: ${(p.learned || []).join(' | ') || 'Ninguno aún'}
-Tácticas activas: ${(p.tactics || []).map(t => t.title).join(', ') || 'Ninguna aún'}
-Gustos conocidos: ${(p.tastes || []).join(', ') || 'Por registrar'}
-Estilo de voz: ${p.voiceStyle || 'Natural y directo'}`;
-    }
-
-    async function generatePortableSummary() {
-      const p = getActiveProfile();
-      const btn = document.getElementById('btn-gen-summary');
-      if (btn) btn.disabled = true;
-      try {
-        const prompt = `Genera un resumen portable compacto (sin paja) del expediente de ${p.name} con base en:\n${buildLocalSummaryText(p)}`;
-        const aiSummary = await callGeminiAPI(prompt, buildSystemPrompt(p));
-        p.portableSummary = aiSummary || buildLocalSummaryText(p);
-        saveState();
-        renderBitacora();
-        showToast('Resumen actualizado.');
-      } catch (e) {
-        p.portableSummary = buildLocalSummaryText(p);
-        renderBitacora();
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    function copyPortableSummary() {
-      const out = document.getElementById('portable-summary-output');
-      if (!out) return;
-      out.select();
-      document.execCommand('copy');
-      showToast('Resumen copiado al portapapeles.');
-    }
-
-    // =========================================================================
-    // 9. REGALOS, NOTIFICACIONES DE RANGO, IDIOMA Y MI ESPACIO
-    // =========================================================================
-    function openGiftsModal() {
-      const p = getActiveProfile();
-      const rank = RANKS[p.relation] || RANKS.amistad;
-      document.getElementById('gifts-person-name').textContent = p.name;
-      document.getElementById('gifts-calibration-note').textContent = `Calibrado para ${rank.relLabel} (${rank.rankName}) · Balance ${p.balance}%`;
-      renderGiftsTastes();
-      openModal('modal-gifts');
-    }
-
-    function renderGiftsTastes() {
-      const p = getActiveProfile();
-      const list = document.getElementById('gifts-tastes-list');
-      if (!list) return;
-      list.innerHTML = (p.tastes || []).length
-        ? p.tastes.map((tag, idx) => `
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full t-elevated border t-border text-[11px] t-text">
-              ${escapeHtml(tag)}
-              <button onclick="removeTasteTag(${idx})" class="t-muted hover:text-red-500">&times;</button>
-            </span>
-          `).join('')
-        : `<span class="text-[11px] t-muted">Sin gustos registrados aún.</span>`;
-    }
-
-    function addTasteTag(event) {
-      event.preventDefault();
-      const input = document.getElementById('new-taste-input');
-      const val = input.value.trim();
-      if (!val) return;
-      const p = getActiveProfile();
-      p.tastes = p.tastes || [];
-      p.tastes.push(val);
-      input.value = '';
-      saveState();
-      renderGiftsTastes();
-    }
-
-    function removeTasteTag(idx) {
-      getActiveProfile().tastes.splice(idx, 1);
-      saveState();
-      renderGiftsTastes();
-    }
-
-    async function generateGiftIdea(category) {
-      const p = getActiveProfile();
-      const rank = RANKS[p.relation] || RANKS.amistad;
-      const box = document.getElementById('gifts-result-box');
-      box.innerHTML = `<span class="t-muted">Generando ideas de ${category} calibradas para ${escapeHtml(p.name)}...</span>`;
-
-      const fallback = p.balance < 55
-        ? `**Filtro de inversión (${p.balance}%):** Como el balance aún es moderado, evita gestos exagerados.\n\n**Idea (${category}):** Algo sutil y ligero conectado con ${(p.tastes || [])[0] || 'una charla reciente'} que muestre atención sin presionar.`
-        : `**Idea calibrada de ${category} para ${p.name} (${rank.rankName}):**\n\n1. Cruza ${(p.tastes || [])[0] || 'un gusto cotidiano'} con un momento relajado sin formalidades.\n2. Entrégalo de forma natural, sin esperar una reacción dramática.`;
-
-      try {
-        const prompt = `Propón 2 ideas concretas y nada genéricas de "${category}" para ${p.name} (${rank.relLabel}, balance ${p.balance}%). Gustos conocidos: ${(p.tastes || []).join(', ') || 'pocos datos'}. Cuida la calibración de inversión.`;
-        const reply = await callGeminiAPI(prompt, buildSystemPrompt(p));
-        box.innerHTML = formatMarkdownSimple(reply || fallback);
-      } catch (e) {
-        box.innerHTML = formatMarkdownSimple(fallback);
-      }
-    }
-
-    function renderNotificationBadge() {
-      const badge = document.getElementById('notif-badge');
-      if (!badge) return;
-      const pending = state.profiles.filter(p => p.pendingUpgrade);
-      if (pending.length > 0) {
-        badge.textContent = pending.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function openNotificationsModal() {
-      const list = document.getElementById('notifications-list');
-      const pending = state.profiles.filter(p => p.pendingUpgrade);
-      if (!pending.length) {
-        list.innerHTML = `<p class="text-xs t-muted text-center py-4">No tienes avisos de ascenso de rango pendientes.</p>`;
-      } else {
-        list.innerHTML = pending.map(p => {
-          const fromR = RANKS[p.pendingUpgrade.from];
-          const toR = RANKS[p.pendingUpgrade.to];
-          return `
-            <div class="p-3.5 rounded-xl t-input border t-border space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  ${renderAvatarHtml(p, 'w-8 h-8', 'text-xs')}
-                  <span class="text-xs font-bold t-text">${escapeHtml(p.name)}</span>
-                </div>
-                <div class="flex items-center gap-1">
-                  ${renderRankBadge(fromR.key, 'w-5 h-5')}
-                  <span class="text-xs t-muted">→</span>
-                  ${renderRankBadge(toR.key, 'w-5 h-5')}
-                </div>
-              </div>
-              <p class="text-xs t-muted leading-relaxed">${escapeHtml(p.pendingUpgrade.reason)}</p>
-              <div class="flex items-center gap-2">
-                <button onclick="resolveUpgrade('${p.id}', true)" class="flex-1 py-1.5 rounded-lg accent-bg text-xs font-semibold">Elevar a ${toR.rankName}</button>
-                <button onclick="resolveUpgrade('${p.id}', false)" class="flex-1 py-1.5 rounded-lg t-elevated border t-border text-xs t-text">Conservar ${fromR.rankName}</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-      openModal('modal-notifications');
-    }
-
-    function resolveUpgrade(profileId, accept) {
-      const p = state.profiles.find(x => x.id === profileId);
-      if (!p || !p.pendingUpgrade) return;
-      if (accept) {
-        p.relation = p.pendingUpgrade.to;
-        const r = RANKS[p.relation];
-        showToast(`${p.name} ascendió a ${r.rankName} (${r.relLabel}).`);
-      } else {
-        showToast(`Se conservó el rango actual de ${p.name}.`);
-      }
-      p.pendingUpgrade = null;
-      saveState();
-      renderAll();
-      openNotificationsModal();
-    }
-
-    function openLanguageModal() {
-      document.getElementById('lang-select').value = state.settings.lang || 'es';
-      updateRegisterButtons();
-      openModal('modal-language');
-    }
-
-    function updateRegisterButtons() {
-      const isFormal = state.settings.register === 'formal';
-      const bF = document.getElementById('reg-btn-formal');
-      const bI = document.getElementById('reg-btn-informal');
-      const desc = document.getElementById('register-desc');
-      if (bF && bI) {
-        bF.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition ${isFormal ? 'accent-bg' : 't-input t-border t-text'}`;
-        bI.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition ${!isFormal ? 'accent-bg' : 't-input t-border t-text'}`;
-      }
-      if (desc) {
-        desc.textContent = isFormal
-          ? 'Tono sobrio y estructurado, sin modismos coloquiales.'
-          : 'Tono natural, directo y cercano, respetando tu forma real de hablar.';
-      }
-    }
-
-    function setLanguage(lang) {
-      state.settings.lang = lang;
-      saveState();
-      renderAll();
-    }
-
-    function setRegister(reg) {
-      state.settings.register = reg;
-      saveState();
-      updateRegisterButtons();
-      applyTranslations();
-    }
-
-    function openAppearanceModal() {
-      applyTheme();
-      openModal('modal-appearance');
-    }
-
-    function openSettingsModal() {
-      document.getElementById('settings-api-key').value = state.settings.apiKey || '';
-      updateStorageStatusUI();
-      openModal('modal-settings');
-    }
-
-    function saveSettings() {
-      state.settings.apiKey = document.getElementById('settings-api-key').value.trim();
-      writeSavedApiKey(state.settings.apiKey);
-      saveState();
-      closeAllModals();
-      showToast(state.settings.apiKey ? 'API Key guardada para futuras sesiones.' : 'API Key eliminada.');
-    }
-
-    // =========================================================================
-    // 10. MI ESPACIO (PERFIL PERSONAL + BITÁCORA PERSONAL)
-    // =========================================================================
     function renderMiEspacio() {
+      ensureMeRanksSection();
       const tabP = document.getElementById('me-tab-perfil');
       const tabB = document.getElementById('me-tab-bitacora');
+      const tabR = document.getElementById('me-tab-rangos');
       const secP = document.getElementById('me-section-perfil');
       const secB = document.getElementById('me-section-bitacora');
+      const secR = document.getElementById('me-section-rangos');
 
-      const isPerfil = state.activeMeTab === 'perfil';
+      const activeMe = state.activeMeTab || 'perfil';
+      const isPerfil = activeMe === 'perfil';
+      const isBitacora = activeMe === 'bitacora';
+      const isRangos = activeMe === 'rangos';
+
       tabP.className = `py-2 px-3 rounded-xl text-xs font-semibold transition ${isPerfil ? 'accent-bg' : 't-muted t-hover'}`;
-      tabB.className = `py-2 px-3 rounded-xl text-xs font-semibold transition ${!isPerfil ? 'accent-bg' : 't-muted t-hover'}`;
+      tabB.className = `py-2 px-3 rounded-xl text-xs font-semibold transition ${isBitacora ? 'accent-bg' : 't-muted t-hover'}`;
+      if (tabR) tabR.className = `py-2 px-3 rounded-xl text-xs font-semibold transition ${isRangos ? 'accent-bg' : 't-muted t-hover'}`;
+
       secP.classList.toggle('hidden', !isPerfil);
+      secB.classList.toggle('hidden', !isBitacora);
+      if (secR) secR.classList.toggle('hidden', !isRangos);
+
+      if (isRangos) {
+        renderRangosCatalog();
+        return;
+      }
+
       const avgBal = state.profiles.length
         ? Math.round(state.profiles.reduce((s, p) => s + p.balance, 0) / state.profiles.length)
         : 0;
