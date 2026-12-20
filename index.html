@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fulcro — Estrategia y balance interpersonal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --accent: #4F46E5;
+      --accent-rgb: 79, 70, 229;
+      --on-accent: #ffffff;
+      --accent-text: #4F46E5;
+      --accent-outline: transparent;
+      --accent-border-width: 1px;
+      --contrast-outline: #ffffff;
+
+      --bg: #121216;
+      --card: #1a1a20;
+      --elevated: #23232b;
+      --border: #2e2e38;
+      --text: #f4f4f6;
+      --text-muted: #9ca3af;
+      --input-bg: #101014;
+      --grid-line: #2e2e38;
+    }
+
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Surface utilities */
+    .t-bg { background-color: var(--bg); }
+    .t-card { background-color: var(--card); }
+    .t-elevated { background-color: var(--elevated); }
+    .t-input { background-color: var(--input-bg); }
+    .t-border { border-color: var(--border); }
+    .t-text { color: var(--text); }
+    .t-muted { color: var(--text-muted); }
+    .t-hover:hover { background-color: var(--elevated); }
+
+    /* Accent utilities with automatic anti-invisibility outline */
+    .accent-bg {
+      background-color: var(--accent);
+      color: var(--on-accent);
+      border: var(--accent-border-width) solid var(--accent-outline);
+    }
+    .accent-text {
+      color: var(--accent-text);
+    }
+    .accent-soft-bg {
+      background-color: rgba(var(--accent-rgb), 0.14);
+      border: 1.5px solid var(--accent-outline);
+    }
+    .accent-bar {
+      background-color: var(--accent);
+      border: var(--accent-border-width) solid var(--accent-outline);
+    }
+    .contrast-ring {
+      border-color: var(--contrast-outline) !important;
+    }
+
+    .focus-accent:focus-within, .focus-accent:focus {
+      border-color: var(--accent-text) !important;
+      outline: none;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--contrast-outline);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+
+    #surface-slider {
+      background: linear-gradient(90deg, #000000 0%, #1c1c21 25%, #525660 50%, #d4d8e0 75%, #ffffff 100%);
+      height: 10px;
+      border: 1px solid var(--border);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.18s ease-out forwards; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot { animation: bounceDot 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- MOBILE DRAWER BACKDROP -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden" onclick="toggleMobileDrawer(false)"></div>
+
+  <!-- LEFT NAVIGATION RAIL / SIDEBAR -->
+  <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 t-card border-r t-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="h-16 px-4 flex items-center justify-between border-b t-border shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl accent-bg flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="10" x2="21" y2="7" />
+            <circle cx="5" cy="10" r="1.4" fill="currentColor" stroke="none" />
+            <circle cx="19" cy="7" r="1.4" fill="currentColor" stroke="none" />
+            <polygon points="12,11 7.5,19 16.5,19" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-bold text-sm tracking-tight t-text leading-none">Fulcro</div>
+          <div class="text-[10px] t-muted mt-0.5" data-i18n="tagline">Balance interpersonal</div>
+        </div>
+      </div>
+      <button onclick="toggleMobileDrawer(false)" class="lg:hidden p-1.5 rounded-lg t-muted t-hover">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Space Switcher: Expedientes vs Mi Espacio -->
+    <div class="p-3 border-b t-border">
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl t-input border t-border">
+        <button id="space-btn-expedientes" onclick="setSpace('expedientes')" class="py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span data-i18n="space_files">Expedientes</span>
+        </button>
+        <button id="space-btn-miespacio" onclick="setSpace('miespacio')" class="py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span data-i18n="space_me">Mi Espacio</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Expedientes List -->
+    <div class="flex-1 overflow-y-auto p-3 space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider t-muted" data-i18n="your_files">Tus expedientes</span>
+        <button onclick="openNewProfileModal()" class="text-[11px] font-semibold accent-text hover:underline flex items-center gap-0.5">
+          + <span data-i18n="new_btn">Nuevo</span>
+        </button>
+      </div>
+      <div id="sidebar-profiles-list" class="space-y-1.5"></div>
+    </div>
+
+    <!-- Sidebar Footer Status -->
+    <div class="p-3 border-t t-border text-[11px] t-muted flex items-center justify-between gap-2">
+      <button onclick="openSettingsModal()" class="flex items-center gap-2 min-w-0 hover:underline text-left" title="Cuenta y sincronización en la nube">
+        <span id="storage-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="storage-status-label" class="truncate">Conectando nube...</span>
+      </button>
+      <span id="sidebar-lang-badge" class="font-mono uppercase text-[10px] px-1.5 py-0.5 rounded t-elevated border t-border shrink-0">ES · INF</span>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:pl-64 min-h-screen w-full">
+
+    <!-- MINIMALIST TOP BAR -->
+    <header class="sticky top-0 z-30 h-16 t-bg/95 backdrop-blur-md border-b t-border px-3 sm:px-5 flex items-center justify-between gap-2">
+      <!-- Left: Mobile Menu + Active Title / Rank -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleMobileDrawer(true)" class="lg:hidden p-2 rounded-xl t-card border t-border t-text t-hover shrink-0" aria-label="Menú">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div id="topbar-context" class="flex items-center gap-2.5 min-w-0"></div>
+      </div>
+
+      <!-- Right: 5 Compact Utility Icons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 1. Regalos (visible only in Expedientes space) -->
+        <button id="btn-topbar-gifts" onclick="openGiftsModal()" class="p-2 rounded-xl t-card border t-border accent-text t-hover transition flex items-center gap-1.5" title="Regalos">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+          <span class="hidden sm:inline text-xs font-medium" data-i18n="gifts">Regalos</span>
+        </button>
+
+        <!-- 2. Campanita de Notificaciones -->
+        <button onclick="openNotificationsModal()" class="relative p-2 rounded-xl t-card border t-border t-text t-hover transition" title="Notificaciones">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full accent-bg text-[10px] font-bold flex items-center justify-center">1</span>
+        </button>
+
+        <!-- 3. Idioma y Registro -->
+        <button onclick="openLanguageModal()" class="p-2 rounded-xl t-card border t-border t-text t-hover transition" title="Idioma y Registro">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+        </button>
+
+        <!-- 4. Apariencia y Tema -->
+        <button onclick="openAppearanceModal()" class="p-2 rounded-xl t-card border t-border accent-text t-hover transition" title="Apariencia y Tema">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+        </button>
+
+        <!-- 5. Privacidad y API -->
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl t-card border t-border t-text t-hover transition" title="Privacidad y API">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW A: EXPEDIENTE ACTIVO ==================== -->
+    <main id="view-expedientes" class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
+
+      <!-- Read-Only Nivel de Balance Strip + Segmented 5 Tabs -->
+      <div class="space-y-3">
+        <!-- Read-Only Balance Bar -->
+        <div class="t-card border t-border rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold t-text" data-i18n="balance_level">Nivel de balance</span>
+            <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full t-elevated border t-border t-muted" title="Calculado automáticamente por Fulcro para mantener objetividad">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span data-i18n="auto_calc">Automático</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-3 flex-1 sm:max-w-xs">
+            <div class="flex-1 h-2.5 t-input rounded-full overflow-hidden border t-border">
+              <div id="balance-bar-fill" class="h-full accent-bar rounded-full transition-all duration-500" style="width: 58%"></div>
+            </div>
+            <span id="balance-value-text" class="text-xs font-bold accent-text w-10 text-right">58%</span>
+          </div>
+        </div>
+
+        <!-- Segmented 5 Tabs -->
+        <div id="expediente-tabs" class="grid grid-cols-5 gap-1 p-1 rounded-2xl t-card border t-border"></div>
+      </div>
+
+      <!-- TAB 1: CHAT -->
+      <section id="tab-chat" class="flex-1 flex flex-col min-h-[56vh]">
+        <div id="simulator-banner" class="hidden mb-2.5 px-3.5 py-2 rounded-xl accent-soft-bg flex items-center justify-between gap-2 fade-in">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full accent-bg animate-pulse"></span>
+            <span class="text-xs font-semibold accent-text" data-i18n="sim_active">Simulador en Persona Activo</span>
+          </div>
+          <button onclick="endSimulatorAndEvaluate()" class="px-2.5 py-1 rounded-lg accent-bg text-xs font-semibold hover:opacity-90 transition" data-i18n="sim_end">
+            Terminar y evaluar
+          </button>
+        </div>
+
+        <div id="chat-messages" class="flex-1 space-y-3 overflow-y-auto pb-3 max-h-[52vh] pr-1"></div>
+
+        <!-- Quick Actions -->
+        <div class="flex items-center gap-2 overflow-x-auto py-2 no-scrollbar">
+          <button onclick="startSimulator()" class="shrink-0 px-3 py-1.5 rounded-xl t-card t-hover border t-border text-xs t-text flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span data-i18n="btn_sim">Simulador en persona</span>
+          </button>
+          <button onclick="syncProfileWithAI()" id="btn-sync-ai" class="shrink-0 px-3 py-1.5 rounded-xl accent-soft-bg accent-text text-xs font-semibold hover:opacity-90 flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span data-i18n="btn_sync">Sincronizar análisis con IA</span>
+          </button>
+        </div>
+
+        <!-- Attached Image Preview -->
+        <div id="image-preview-container" class="hidden mb-2 p-2 rounded-xl t-card border t-border flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img id="image-preview-thumb" src="" alt="Captura" class="w-10 h-10 rounded-lg object-cover border t-border" />
+            <span class="text-xs t-text" data-i18n="img_ready">Captura lista para analizar</span>
+          </div>
+          <button onclick="clearAttachedImage()" class="p-1.5 rounded-lg t-hover t-muted">&times;</button>
+        </div>
+
+        <!-- Chat Input -->
+        <form onsubmit="handleChatSubmit(event)" class="flex items-end gap-2 t-card border t-border rounded-2xl p-2 focus-accent transition">
+          <label class="p-2.5 rounded-xl t-muted t-hover cursor-pointer transition shrink-0" title="Adjuntar captura">
+            <input type="file" id="chat-image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </label>
+          <textarea id="chat-input" rows="1" class="flex-1 bg-transparent text-sm t-text resize-none focus:outline-none py-2 max-h-28" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); handleChatSubmit(event);}"></textarea>
+          <button type="submit" id="btn-send-chat" class="p-2.5 rounded-xl accent-bg hover:opacity-90 transition shrink-0 disabled:opacity-40">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- TAB 2: PERFIL -->
+      <section id="tab-perfil" class="hidden space-y-4 fade-in">
+        <!-- Profile Identity & Avatar Card -->
+        <div id="perfil-identity-card" class="t-card border t-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Radar Card -->
+          <div class="t-card border t-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold t-text" data-i18n="radar_title">Radar de Dinámica</h2>
+                <p id="radar-subtitle" class="text-[11px] t-muted">Ejes del vínculo (1 - 10)</p>
+              </div>
+              <div class="text-right">
+                <div id="radar-average" class="text-lg font-bold accent-text">6.0</div>
+                <div class="text-[10px] t-muted uppercase" data-i18n="general">General</div>
+              </div>
+            </div>
+            <div class="flex justify-center py-1">
+              <svg id="radar-svg" viewBox="0 0 320 270" class="w-full max-w-[300px] h-auto overflow-visible"></svg>
+            </div>
+            <div id="radar-metrics-list" class="grid grid-cols-5 gap-1 text-center pt-2 border-t t-border"></div>
+          </div>
+
+          <!-- Learned Patterns + Voice Style -->
+          <div class="space-y-4">
+            <div class="t-card border t-border rounded-2xl p-4 space-y-3">
+              <h2 class="text-sm font-semibold t-text" data-i18n="learned_title">Lo que hemos aprendido</h2>
+              <ul id="learned-list" class="space-y-2 text-xs t-text"></ul>
+              <form onsubmit="addLearnedNote(event)" class="flex gap-2">
+                <input type="text" id="new-learned-input" class="flex-1 t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent" placeholder="Añadir patrón observado..." />
+                <button type="submit" class="px-3 py-2 rounded-xl accent-soft-bg accent-text text-xs font-semibold" data-i18n="add">Añadir</button>
+              </form>
+            </div>
+
+            <div class="t-card border t-border rounded-2xl p-4 space-y-2">
+              <h2 class="text-sm font-semibold t-text" data-i18n="voice_title">Mi estilo de voz con esta persona</h2>
+              <textarea id="voice-style-input" rows="3" oninput="saveVoiceStyle(this.value)" class="w-full t-input border t-border rounded-xl p-3 text-xs t-text focus-accent" placeholder="Ej: Mensajes cortos, humor ligero, sin formalidades..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ARSENAL -->
+      <section id="tab-arsenal" class="hidden space-y-4 fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold t-text" data-i18n="tab_arsenal">Arsenal</h2>
+            <p class="text-xs t-muted" data-i18n="arsenal_sub">Tácticas desbloqueadas para este vínculo</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="generateTacticWithAI()" id="btn-gen-tactic" class="px-3 py-1.5 rounded-xl accent-soft-bg accent-text text-xs font-semibold hover:opacity-90 transition">+ IA</button>
+            <button onclick="openModal('modal-new-tactic')" class="px-3 py-1.5 rounded-xl t-card t-hover border t-border text-xs t-text transition" data-i18n="manual_btn">+ Manual</button>
+          </div>
+        </div>
+        <div id="arsenal-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- TAB 4: CONFLICTOS -->
+      <section id="tab-conflictos" class="hidden space-y-4 fade-in">
+        <div class="flex items-center justify-between">
+          <div class="flex gap-1 p-1 rounded-xl t-card border t-border">
+            <button onclick="setConflictTab('activos')" id="btn-conf-activos" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+              <span data-i18n="active">Activas</span> <span id="count-conf-activos" class="ml-1 opacity-75">0</span>
+            </button>
+            <button onclick="setConflictTab('resueltos')" id="btn-conf-resueltos" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+              <span data-i18n="resolved">Resueltas</span> <span id="count-conf-resueltos" class="ml-1 opacity-75">0</span>
+            </button>
+          </div>
+          <button onclick="openModal('modal-new-conflict')" class="px-3 py-1.5 rounded-xl accent-soft-bg accent-text text-xs font-semibold hover:opacity-90 transition" data-i18n="add_alert">+ Registrar alerta</button>
+        </div>
+        <div id="conflicts-container" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 5: BITÁCORA DEL EXPEDIENTE -->
+      <section id="tab-bitacora" class="hidden space-y-4 fade-in">
+        <div class="t-card border t-border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold t-text" data-i18n="portable_title">Resumen Portable del Expediente</h2>
+              <p class="text-xs t-muted" data-i18n="portable_sub">Consolida chat, balance, radar y tácticas en texto limpio.</p>
+            </div>
+            <button onclick="generatePortableSummary()" id="btn-gen-summary" class="px-3 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition shrink-0" data-i18n="gen_ai">Generar con IA</button>
+          </div>
+          <textarea id="portable-summary-output" rows="7" readonly class="w-full t-input border t-border rounded-xl p-3 text-xs font-mono t-text focus:outline-none"></textarea>
+          <div class="flex justify-end">
+            <button onclick="copyPortableSummary()" class="px-3 py-1.5 rounded-xl t-elevated border t-border text-xs t-text t-hover transition" data-i18n="copy">Copiar resumen</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW B: MI ESPACIO (FUERA DE EXPEDIENTES) ==================== -->
+    <main id="view-miespacio" class="hidden flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4 fade-in">
+      <!-- Segmented 2 Tabs: Mi Perfil / Mi Bitácora -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl t-card border t-border max-w-sm">
+        <button id="me-tab-perfil" onclick="setMeTab('perfil')" class="py-2 px-3 rounded-xl text-xs font-semibold transition" data-i18n="me_profile">Mi Perfil</button>
+        <button id="me-tab-bitacora" onclick="setMeTab('bitacora')" class="py-2 px-3 rounded-xl text-xs font-semibold transition" data-i18n="me_log">Mi Bitácora</button>
+      </div>
+
+      <!-- MI PERFIL -->
+      <section id="me-section-perfil" class="space-y-4">
+        <!-- Top KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="t-card border t-border rounded-2xl p-4">
+            <div class="text-[11px] t-muted" data-i18n="global_balance">Balance global promedio</div>
+            <div id="me-avg-balance" class="text-2xl font-bold accent-text mt-1">65%</div>
+          </div>
+          <div class="t-card border t-border rounded-2xl p-4 sm:col-span-2">
+            <div class="text-[11px] t-muted mb-2" data-i18n="rank_dist">Distribución de vínculos por rango</div>
+            <div id="me-rank-distribution" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Personal Skills Radar -->
+          <div class="t-card border t-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold t-text" data-i18n="my_radar">Mi Radar Personal</h2>
+                <p class="text-[11px] t-muted" data-i18n="my_radar_sub">Calculado desde todos tus expedientes</p>
+              </div>
+              <button onclick="runPersonalCorteDeCaja()" id="btn-personal-corte" class="px-3 py-1.5 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition" data-i18n="personal_review">
+                Corte de caja personal
+              </button>
+            </div>
+            <div class="flex justify-center">
+              <svg id="me-radar-svg" viewBox="0 0 320 270" class="w-full max-w-[300px] h-auto overflow-visible"></svg>
+            </div>
+          </div>
+
+          <!-- Strengths & Patterns to Improve -->
+          <div class="space-y-4">
+            <div class="t-card border t-border rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-sm font-semibold t-text flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span data-i18n="my_strengths">Aciertos y fortalezas recientes</span>
+              </h3>
+              <ul id="me-strengths-list" class="space-y-1.5 text-xs t-text"></ul>
+            </div>
+
+            <div class="t-card border t-border rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-sm font-semibold t-text flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span data-i18n="my_patterns">Patrones a mejorar</span>
+              </h3>
+              <ul id="me-patterns-list" class="space-y-1.5 text-xs t-text"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest Personal AI Review -->
+        <div id="me-latest-review-box" class="hidden t-card border t-border rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold accent-text" data-i18n="latest_review">Último Corte de Caja Personal (IA)</h3>
+            <span id="me-latest-review-date" class="text-[10px] t-muted"></span>
+          </div>
+          <div id="me-latest-review-text" class="text-xs t-text leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- MI BITÁCORA -->
+      <section id="me-section-bitacora" class="hidden space-y-4">
+        <!-- Personal Notes -->
+        <div class="t-card border t-border rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-semibold t-text" data-i18n="personal_notes">Notas personales de evolución</h2>
+          <form onsubmit="addPersonalNote(event)" class="flex gap-2">
+            <input type="text" id="personal-note-input" class="flex-1 t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent" placeholder="Escribe una reflexión o límite que sostuviste hoy..." />
+            <button type="submit" class="px-3.5 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="save">Guardar</button>
+          </form>
+          <div id="personal-notes-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- History of Personal Reviews -->
+        <div class="t-card border t-border rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-semibold t-text" data-i18n="review_history">Historial de Cortes de Caja</h2>
+          <div id="personal-reviews-history" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Full Backup Export / Import -->
+        <div class="t-card border t-border rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold t-text" data-i18n="full_backup">Archivo físico en tu dispositivo (.json)</h2>
+              <p id="bitacora-file-status" class="text-xs t-muted">Vincula un archivo real en tu laptop/PC para autoguardado, o guarda/abre tu archivo en celular.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="linkNewLocalFile()" class="px-3 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition">Vincular archivo</button>
+              <button onclick="openExistingLocalFile()" class="px-3 py-2 rounded-xl t-elevated border t-border text-xs t-text t-hover transition">Abrir archivo</button>
+              <button onclick="exportFullJSON()" class="px-3 py-2 rounded-xl t-elevated border t-border text-xs t-text t-hover transition" data-i18n="export_json">Guardar copia</button>
+            </div>
+          </div>
+          <input type="file" id="fallback-import-json" accept=".json" class="hidden" onchange="importFullJSON(event)" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeAllModals()">
+
+    <!-- MODAL 1: REGALOS (Compacto, siempre disponible por expediente) -->
+    <div id="modal-gifts" class="hidden w-full max-w-lg t-card border t-border rounded-2xl p-5 space-y-4 fade-in max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold t-text flex items-center gap-2">
+            <span data-i18n="gifts">Regalos</span> · <span id="gifts-person-name" class="accent-text">Alex</span>
+          </h3>
+          <p id="gifts-calibration-note" class="text-[11px] t-muted mt-0.5"></p>
+        </div>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Known tastes tags -->
+      <div class="space-y-2">
+        <div class="text-xs font-semibold t-text" data-i18n="known_tastes">Gustos y referencias registradas</div>
+        <div id="gifts-tastes-list" class="flex flex-wrap gap-1.5"></div>
+        <form onsubmit="addTasteTag(event)" class="flex gap-2">
+          <input type="text" id="new-taste-input" class="flex-1 t-input border t-border rounded-xl px-3 py-1.5 text-xs t-text focus-accent" placeholder="Ej: café de especialidad, indie rock, gatos..." />
+          <button type="submit" class="px-3 py-1.5 rounded-xl t-elevated border t-border text-xs t-text" data-i18n="add">Añadir</button>
+        </form>
+      </div>
+
+      <!-- Category buttons -->
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="generateGiftIdea('Obsequios')" class="py-2 px-2 rounded-xl accent-soft-bg accent-text text-xs font-semibold hover:opacity-90 transition" data-i18n="cat_gifts">Obsequios</button>
+        <button onclick="generateGiftIdea('Dedicatorias')" class="py-2 px-2 rounded-xl accent-soft-bg accent-text text-xs font-semibold hover:opacity-90 transition" data-i18n="cat_notes">Dedicatorias</button>
+        <button onclick="generateGiftIdea('Planes y Salidas')" class="py-2 px-2 rounded-xl accent-soft-bg accent-text text-xs font-semibold hover:opacity-90 transition" data-i18n="cat_plans">Planes y Salidas</button>
+      </div>
+
+      <div id="gifts-result-box" class="t-input border t-border rounded-xl p-3.5 text-xs t-text leading-relaxed min-h-[100px]">
+        <span class="t-muted">Elige una categoría para generar sugerencias calibradas según el rango y Nivel de balance actual.</span>
+      </div>
+    </div>
+
+    <!-- MODAL 2: NOTIFICACIONES (CAMPANITA DE ASCENSO DE RANGO) -->
+    <div id="modal-notifications" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold t-text" data-i18n="notifications">Notificaciones de Rango</h3>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+      <div id="notifications-list" class="space-y-3"></div>
+    </div>
+
+    <!-- MODAL 3: IDIOMA Y REGISTRO (FORMAL / INFORMAL) -->
+    <div id="modal-language" class="hidden w-full max-w-sm t-card border t-border rounded-2xl p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold t-text" data-i18n="lang_modal_title">Idioma y Registro</h3>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs font-semibold t-text" data-i18n="select_lang">Idioma de la interfaz e IA</label>
+        <select id="lang-select" onchange="setLanguage(this.value)" class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="it">Italiano</option>
+          <option value="de">Deutsch</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs font-semibold t-text" data-i18n="select_register">Estilo de lenguaje</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="reg-btn-formal" onclick="setRegister('formal')" class="py-2 px-3 rounded-xl text-xs font-semibold border transition" data-i18n="reg_formal">Lenguaje Formal</button>
+          <button id="reg-btn-informal" onclick="setRegister('informal')" class="py-2 px-3 rounded-xl text-xs font-semibold border transition" data-i18n="reg_informal">Lenguaje Informal</button>
+        </div>
+        <p id="register-desc" class="text-[11px] t-muted"></p>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="done">Listo</button>
+      </div>
+    </div>
+
+    <!-- MODAL 4: APARIENCIA Y TEMA (15 colores en 5 gamas + Tono de sistema / personalizado + Contraste automático) -->
+    <div id="modal-appearance" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-5 fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold t-text" data-i18n="appearance_title">Apariencia y Tema</h3>
+          <p class="text-[11px] t-muted" data-i18n="appearance_sub">Delineado opuesto automático para contraste seguro</p>
+        </div>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- 15 Colors in 5 rows of 3 -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold t-text" data-i18n="main_color">Color principal</span>
+          <span id="accent-name-label" class="text-[11px] accent-text font-semibold">Azul</span>
+        </div>
+        <div id="accent-swatches" class="space-y-2"></div>
+        <div class="flex items-center justify-between pt-2 border-t t-border">
+          <span class="text-xs t-muted" data-i18n="custom_color">Color personalizado</span>
+          <label class="flex items-center gap-2 cursor-pointer px-2.5 py-1 rounded-lg t-elevated border t-border text-xs t-text">
+            <input type="color" id="custom-accent-picker" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0" oninput="setCustomAccent(this.value)" />
+            <span id="custom-accent-hex" class="font-mono text-[11px]">#4F46E5</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Tono de sistema + Tono personalizado -->
+      <div class="space-y-3 pt-2 border-t t-border">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold t-text" data-i18n="system_tone">Tono de sistema</div>
+            <div class="text-[11px] t-muted" data-i18n="system_tone_sub">Se adapta automáticamente a tu dispositivo</div>
+          </div>
+          <button id="toggle-system-theme" onclick="toggleFollowSystem()" class="w-11 h-6 rounded-full transition-colors relative p-0.5 border t-border" aria-label="Tono de sistema">
+            <span id="toggle-system-knob" class="block w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold t-text" data-i18n="custom_tone">Tono personalizado</span>
+            <span id="surface-tone-label" class="text-[11px] accent-text font-semibold">Gris oscuro (20)</span>
+          </div>
+          <input type="range" id="surface-slider" min="0" max="100" value="20" class="w-full cursor-pointer" oninput="setSurfaceTone(this.value, true)" />
+          <div class="flex justify-between text-[10px] t-muted px-0.5">
+            <span>Negro</span>
+            <span>Gris</span>
+            <span>Blanco</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="done">Listo</button>
+      </div>
+    </div>
+
+    <!-- MODAL 5: NUEVO EXPEDIENTE (Foto de perfil + Género + Tipo de relación -> Rango automático) -->
+    <div id="modal-new-profile" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold t-text" data-i18n="new_file_title">Nuevo Expediente</h3>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="createProfile(event)" class="space-y-3">
+        <!-- Avatar Picker -->
+        <div class="flex items-center gap-3.5 p-3 rounded-xl t-input border t-border">
+          <div id="np-avatar-preview" class="w-14 h-14 rounded-full accent-soft-bg accent-text flex items-center justify-center text-lg font-bold overflow-hidden shrink-0 border t-border">
+            ?
+          </div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="text-xs font-semibold t-text">Foto de perfil (opcional)</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-2.5 py-1 rounded-lg accent-soft-bg accent-text text-[11px] font-semibold cursor-pointer hover:opacity-90 transition">
+                Subir foto
+                <input type="file" id="np-avatar-input" accept="image/*" class="hidden" onchange="handleNewProfileAvatar(event)" />
+              </label>
+              <button type="button" id="np-avatar-remove" onclick="clearNewProfileAvatar()" class="hidden px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] text-red-500 hover:opacity-90 transition">
+                Quitar
+              </button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs t-muted mb-1" data-i18n="name_alias">Nombre o alias</label>
+          <input type="text" id="np-name" required placeholder="Ej: Laura, Carlos, Mamá..." oninput="updateNewProfilePreviewInitial(this.value)" class="w-full t-input border t-border rounded-xl px-3 py-2 text-sm t-text focus-accent" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs t-muted mb-1" data-i18n="gender">Género</label>
+            <select id="np-gender" required class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent">
+              <option value="Mujer">Mujer</option>
+              <option value="Hombre">Hombre</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs t-muted mb-1" data-i18n="rel_type">Tipo de relación</label>
+            <select id="np-relation" required class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent">
+              <option value="conocido">Conocid@ (Cobre)</option>
+              <option value="amistad">Amistad (Hierro)</option>
+              <option value="ligue">Ligue (Oro)</option>
+              <option value="pareja">Pareja (Diamante)</option>
+              <option value="familiar">Familiar (Elemental)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl t-elevated border t-border text-xs t-text" data-i18n="cancel">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="create">Crear</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Hidden file input for editing active profile avatar -->
+    <input type="file" id="edit-avatar-input" accept="image/*" class="hidden" onchange="handleEditActiveAvatar(event)" />
+
+    <!-- MODAL 6: DETALLE DE TÁCTICA -->
+    <div id="modal-tactic-detail" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div id="td-icon" class="w-10 h-10 rounded-xl accent-soft-bg accent-text flex items-center justify-center text-lg">⚡</div>
+          <h3 id="td-title" class="text-base font-semibold t-text"></h3>
+        </div>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-xl t-input border t-border">
+          <div class="text-[10px] uppercase t-muted mb-1">Por qué se desbloqueó</div>
+          <p id="td-why" class="t-text leading-relaxed"></p>
+        </div>
+        <div class="p-3 rounded-xl t-input border t-border">
+          <div class="text-[10px] uppercase t-muted mb-1">Cómo usarla</div>
+          <p id="td-how" class="t-text leading-relaxed"></p>
+        </div>
+        <div class="p-3 rounded-xl t-input border t-border">
+          <div class="text-[10px] uppercase t-muted mb-1">Cuándo seguir usándola</div>
+          <p id="td-when" class="t-text leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex justify-between items-center">
+        <button id="td-delete-btn" class="text-xs text-red-500 hover:underline">Eliminar</button>
+        <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="done">Listo</button>
+      </div>
+    </div>
+
+    <!-- MODAL 7: NUEVA TÁCTICA MANUAL -->
+    <div id="modal-new-tactic" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold t-text">Nueva Táctica</h3>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="createManualTactic(event)" class="space-y-2.5">
+        <input type="text" id="nt-title" required placeholder="Nombre (ej. La Ausencia Crea Valor)" class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent" />
+        <textarea id="nt-why" required rows="2" placeholder="Por qué se desbloqueó..." class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent"></textarea>
+        <textarea id="nt-how" required rows="2" placeholder="Cómo usarla..." class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent"></textarea>
+        <textarea id="nt-when" required rows="2" placeholder="Cuándo seguir usándola..." class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl t-elevated border t-border text-xs t-text">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- MODAL 8: NUEVA ALERTA / CONFLICTO -->
+    <div id="modal-new-conflict" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold t-text">Registrar Alerta</h3>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="createConflict(event)" class="space-y-3">
+        <input type="text" id="nc-title" required placeholder="Título breve (ej. Señales mixtas, ley del hielo...)" class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent" />
+        <textarea id="nc-desc" required rows="3" placeholder="Describe qué ocurrió y qué límite conviene sostener..." class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl t-elevated border t-border text-xs t-text">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Registrar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- MODAL 9: CUENTA GOOGLE, NUBE Y ARCHIVO LOCAL -->
+    <div id="modal-settings" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold t-text" data-i18n="privacy_title">Cuenta, Nube y Privacidad</h3>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Google Account & Cloud Sync Section -->
+      <div class="p-3.5 rounded-xl t-input border t-border space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-semibold t-text">Cuenta y sincronización en la nube</div>
+          <span id="cloud-sync-badge" class="text-[10px] px-2 py-0.5 rounded-full t-elevated border t-border t-muted">Conectando...</span>
+        </div>
+
+        <div id="cloud-user-card" class="flex items-center gap-3 p-2.5 rounded-xl t-card border t-border">
+          <div id="cloud-user-avatar" class="w-9 h-9 rounded-full accent-soft-bg accent-text font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">G</div>
+          <div class="min-w-0 flex-1">
+            <div id="cloud-user-name" class="text-xs font-semibold t-text truncate">Sesión en la nube</div>
+            <div id="cloud-user-sub" class="text-[10px] t-muted break-all">Sincronizando tu progreso...</div>
+          </div>
+        </div>
+
+        <p class="text-[11px] t-muted leading-relaxed">
+          Tu historial, expedientes, rangos y bitácora se guardan automáticamente en tu cuenta, sin depender del historial ni del caché del navegador.
+        </p>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-google-signin" onclick="handleGoogleSignIn()" class="flex-1 py-2 px-3 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg>
+            <span>Vincular con Google</span>
+          </button>
+          <button type="button" id="btn-google-signout" onclick="handleGoogleSignOut()" class="hidden py-2 px-3 rounded-xl t-elevated border t-border text-xs text-red-500 font-semibold hover:opacity-90 transition">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Physical Device Backup Section -->
+      <div class="p-3.5 rounded-xl t-input border t-border space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-semibold t-text">Copia local en tu dispositivo (.json)</div>
+          <span id="settings-file-badge" class="text-[10px] px-2 py-0.5 rounded-full t-elevated border t-border t-muted">Opcional</span>
+        </div>
+        <p id="settings-fs-note" class="text-[11px] t-muted leading-relaxed">
+          Si además deseas una copia física en tu laptop o celular, vincula o exporta un archivo <strong class="t-text">.json</strong> en tu almacenamiento local.
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="linkNewLocalFile()" class="py-2 px-2.5 rounded-xl t-elevated border t-border text-xs t-text font-semibold t-hover transition">Crear / Vincular archivo</button>
+          <button type="button" onclick="openExistingLocalFile()" class="py-2 px-2.5 rounded-xl t-elevated border t-border text-xs t-text t-hover transition">Abrir archivo</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs t-muted mb-1">Gemini API Key (opcional para uso externo)</label>
+        <input type="password" id="settings-api-key" placeholder="AIza..." class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl t-elevated border t-border text-xs t-text" data-i18n="cancel">Cerrar</button>
+        <button onclick="saveSettings()" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="save">Guardar</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl t-card border t-border shadow-xl text-xs font-medium t-text flex items-center gap-2 fade-in">
+    <span class="w-2 h-2 rounded-full accent-bg"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MULTI-LANGUAGE (I18N) & REGISTER
+    // =========================================================================
+    const I18N = {
+      es: {
+        tagline: 'Balance interpersonal', space_files: 'Expedientes', space_me: 'Mi Espacio',
+        your_files: 'Tus expedientes', new_btn: 'Nuevo', gifts: 'Regalos',
+        balance_level: 'Nivel de balance', auto_calc: 'Automático',
+        tab_chat: 'Chat', tab_perfil: 'Perfil', tab_arsenal: 'Arsenal', tab_conflictos: 'Conflictos', tab_bitacora: 'Bitácora',
+        sim_active: 'Simulador en Persona Activo', sim_end: 'Terminar y evaluar',
+        btn_sim: 'Simulador en persona', btn_sync: 'Sincronizar análisis con IA', img_ready: 'Captura lista para analizar',
+        radar_title: 'Radar de Dinámica', general: 'General', learned_title: 'Lo que hemos aprendido',
+        add: 'Añadir', voice_title: 'Mi estilo de voz con esta persona', arsenal_sub: 'Tácticas desbloqueadas para este vínculo',
+        manual_btn: '+ Manual', active: 'Activas', resolved: 'Resueltas', add_alert: '+ Registrar alerta',
+        portable_title: 'Resumen Portable del Expediente', portable_sub: 'Consolida chat, balance, radar y tácticas en texto limpio.',
+        gen_ai: 'Generar con IA', copy: 'Copiar resumen', me_profile: 'Mi Perfil', me_log: 'Mi Bitácora',
+        global_balance: 'Balance global promedio', rank_dist: 'Distribución de vínculos por rango',
+        my_radar: 'Mi Radar Personal', my_radar_sub: 'Calculado desde todos tus expedientes',
+        personal_review: 'Corte de caja personal', my_strengths: 'Aciertos y fortalezas recientes',
+        my_patterns: 'Patrones a mejorar', latest_review: 'Último Corte de Caja Personal (IA)',
+        personal_notes: 'Notas personales de evolución', save: 'Guardar', review_history: 'Historial de Cortes de Caja',
+        full_backup: 'Archivo físico en tu dispositivo (.json)', export_json: 'Guardar copia',
+        known_tastes: 'Gustos y referencias registradas', cat_gifts: 'Obsequios', cat_notes: 'Dedicatorias', cat_plans: 'Planes y Salidas',
+        notifications: 'Notificaciones de Rango', lang_modal_title: 'Idioma y Registro',
+        select_lang: 'Idioma de la interfaz e IA', select_register: 'Estilo de lenguaje',
+        reg_formal: 'Lenguaje Formal', reg_informal: 'Lenguaje Informal', done: 'Listo',
+        appearance_title: 'Apariencia y Tema', appearance_sub: 'Delineado opuesto automático para contraste seguro',
+        main_color: 'Color principal', custom_color: 'Color personalizado',
+        system_tone: 'Tono de sistema', system_tone_sub: 'Se adapta automáticamente a tu dispositivo',
+        custom_tone: 'Tono personalizado', new_file_title: 'Nuevo Expediente', name_alias: 'Nombre o alias',
+        gender: 'Género', rel_type: 'Tipo de relación', cancel: 'Cancelar', create: 'Crear',
+        privacy_title: 'Cuenta, Nube y Privacidad',
+        chat_placeholder: 'Escribe lo que pasó o pega un mensaje...'
+      },
+      en: {
+        tagline: 'Interpersonal balance', space_files: 'Profiles', space_me: 'My Space',
+        your_files: 'Your profiles', new_btn: 'New', gifts: 'Gifts',
+        balance_level: 'Balance level', auto_calc: 'Automatic',
+        tab_chat: 'Chat', tab_perfil: 'Profile', tab_arsenal: 'Arsenal', tab_conflictos: 'Conflicts', tab_bitacora: 'Logbook',
+        sim_active: 'In-Person Simulator Active', sim_end: 'End & evaluate',
+        btn_sim: 'In-person simulator', btn_sync: 'Sync AI analysis', img_ready: 'Screenshot ready to analyze',
+        radar_title: 'Dynamics Radar', general: 'Overall', learned_title: 'What we have learned',
+        add: 'Add', voice_title: 'My voice style with this person', arsenal_sub: 'Unlocked tactics for this bond',
+        manual_btn: '+ Manual', active: 'Active', resolved: 'Resolved', add_alert: '+ Log alert',
+        portable_title: 'Portable Profile Summary', portable_sub: 'Consolidates chat, balance, radar, and tactics cleanly.',
+        gen_ai: 'Generate with AI', copy: 'Copy summary', me_profile: 'My Profile', me_log: 'My Logbook',
+        global_balance: 'Average global balance', rank_dist: 'Bond distribution by rank',
+        my_radar: 'My Personal Radar', my_radar_sub: 'Calculated across all your profiles',
+        personal_review: 'Personal review', my_strengths: 'Recent wins & strengths',
+        my_patterns: 'Patterns to improve', latest_review: 'Latest Personal AI Review',
+        personal_notes: 'Personal growth notes', save: 'Save', review_history: 'Review History',
+        full_backup: 'Local device file (.json)', export_json: 'Save copy',
+        known_tastes: 'Known tastes & references', cat_gifts: 'Gifts', cat_notes: 'Notes', cat_plans: 'Plans & Dates',
+        notifications: 'Rank Notifications', lang_modal_title: 'Language & Register',
+        select_lang: 'Interface & AI language', select_register: 'Language style',
+        reg_formal: 'Formal', reg_informal: 'Informal', done: 'Done',
+        appearance_title: 'Appearance & Theme', appearance_sub: 'Automatic opposite outline for safe contrast',
+        main_color: 'Main color', custom_color: 'Custom color',
+        system_tone: 'System tone', system_tone_sub: 'Automatically adapts to your device',
+        custom_tone: 'Custom tone', new_file_title: 'New Profile', name_alias: 'Name or alias',
+        gender: 'Gender', rel_type: 'Relationship type', cancel: 'Cancel', create: 'Create',
+        privacy_title: 'Account, Cloud & Privacy',
+        chat_placeholder: 'Write what happened or paste a message...'
+      },
+      pt: {
+        tagline: 'Equilíbrio interpessoal', space_files: 'Perfis', space_me: 'Meu Espaço',
+        your_files: 'Seus perfis', new_btn: 'Novo', gifts: 'Presentes',
+        balance_level: 'Nível de balanço', auto_calc: 'Automático',
+        tab_chat: 'Chat', tab_perfil: 'Perfil', tab_arsenal: 'Arsenal', tab_conflictos: 'Conflitos', tab_bitacora: 'Diário',
+        chat_placeholder: 'Escreva o que aconteceu ou cole uma mensagem...'
+      },
+      fr: {
+        tagline: 'Équilibre relationnel', space_files: 'Dossiers', space_me: 'Mon Espace',
+        your_files: 'Vos dossiers', new_btn: 'Nouveau', gifts: 'Cadeaux',
+        balance_level: 'Niveau d’équilibre', auto_calc: 'Automatique',
+        tab_chat: 'Chat', tab_perfil: 'Profil', tab_arsenal: 'Arsenal', tab_conflictos: 'Conflits', tab_bitacora: 'Journal',
+        chat_placeholder: 'Écrivez ce qui s’est passé ou collez un message...'
+      },
+      it: {
+        tagline: 'Equilibrio interpersonale', space_files: 'Schede', space_me: 'Mio Spazio',
+        your_files: 'Le tue schede', new_btn: 'Nuovo', gifts: 'Regali',
+        balance_level: 'Livello di equilibrio', auto_calc: 'Automatico',
+        tab_chat: 'Chat', tab_perfil: 'Profilo', tab_arsenal: 'Arsenale', tab_conflictos: 'Conflitti', tab_bitacora: 'Diario',
+        chat_placeholder: 'Scrivi cosa è successo o incolla un messaggio...'
+      },
+      de: {
+        tagline: 'Zwischenmenschliche Balance', space_files: 'Akten', space_me: 'Mein Bereich',
+        your_files: 'Deine Akten', new_btn: 'Neu', gifts: 'Geschenke',
+        balance_level: 'Balance-Level', auto_calc: 'Automatisch',
+        tab_chat: 'Chat', tab_perfil: 'Profil', tab_arsenal: 'Arsenal', tab_conflictos: 'Konflikte', tab_bitacora: 'Tagebuch',
+        chat_placeholder: 'Schreibe, was passiert ist, oder füge eine Nachricht ein...'
+      }
+    };
+
+    function t(key) {
+      const lang = state?.settings?.lang || 'es';
+      return (I18N[lang] && I18N[lang][key]) || I18N.es[key] || key;
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key) el.textContent = t(key);
+      });
+      const chatInput = document.getElementById('chat-input');
+      if (chatInput) chatInput.placeholder = t('chat_placeholder');
+      const badge = document.getElementById('sidebar-lang-badge');
+      if (badge) {
+        const l = (state.settings.lang || 'es').toUpperCase();
+        const r = state.settings.register === 'formal' ? 'FOR' : 'INF';
+        badge.textContent = `${l} · ${r}`;
+      }
+    }
+
+    // =========================================================================
+    // 2. THEME ENGINE (15 EXACT COLORS + SURFACE TONE + ANTI-INVISIBILITY OUTLINE)
+    // =========================================================================
+    const COLOR_GAMUTS = [
+      [
+        { name: 'Rojo', hex: '#FF0000' },
+        { name: 'Naranja', hex: '#FF8C00' },
+        { name: 'Amarillo', hex: '#FFFF00' }
+      ],
+      [
+        { name: 'Esmeralda', hex: '#009B75' },
+        { name: 'Verde', hex: '#32CD32' },
+        { name: 'Lima', hex: '#7CFC00' }
+      ],
+      [
+        { name: 'Azul', hex: '#0000FF' },
+        { name: 'Celeste', hex: '#00BFFF' },
+        { name: 'Cian', hex: '#00FFFF' }
+      ],
+      [
+        { name: 'Púrpura', hex: '#8A2BE2' },
+        { name: 'Magenta', hex: '#FF00FF' },
+        { name: 'Rosa', hex: '#FF69B4' }
+      ],
+      [
+        { name: 'Marrón', hex: '#A0522D' },
+        { name: 'Camel', hex: '#DAA520' },
+        { name: 'Champán', hex: '#F5DEB3' }
+      ]
+    ];
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#0000FF').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function relativeLuminance({ r, g, b }) {
+      const toLin = v => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+    }
+
+    function contrastRatio(rgb1, rgb2) {
+      const l1 = relativeLuminance(rgb1);
+      const l2 = relativeLuminance(rgb2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    function rgbToHex(r, g, b) {
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function computeSurfacePalette(tone) {
+      const tVal = Math.max(0, Math.min(100, Number(tone)));
+      const bgLum = Math.round((tVal / 100) * 255);
+      const isLight = tVal >= 55;
+      const bg = rgbToHex(bgLum, bgLum, Math.min(255, bgLum + (isLight ? 0 : 4)));
+      const cardOffset = isLight ? -8 : 11;
+      const elevOffset = isLight ? -16 : 20;
+      const borderOffset = isLight ? -30 : 34;
+      const inputOffset = isLight ? -5 : -4;
+
+      return {
+        isLight,
+        bgRgb: { r: bgLum, g: bgLum, b: Math.min(255, bgLum + (isLight ? 0 : 4)) },
+        bg,
+        card: rgbToHex(bgLum + cardOffset, bgLum + cardOffset, bgLum + cardOffset + (isLight ? 0 : 3)),
+        elevated: rgbToHex(bgLum + elevOffset, bgLum + elevOffset, bgLum + elevOffset + (isLight ? 0 : 4)),
+        border: rgbToHex(bgLum + borderOffset, bgLum + borderOffset, bgLum + borderOffset + (isLight ? 0 : 6)),
+        inputBg: rgbToHex(bgLum + inputOffset, bgLum + inputOffset, bgLum + inputOffset + (isLight ? 0 : 2)),
+        text: isLight ? '#111827' : '#f4f4f6',
+        textMuted: isLight ? '#4b5563' : '#9ca3af',
+        gridLine: isLight ? '#cbd5e1' : '#2e2e38',
+        contrastOutline: isLight ? '#111827' : '#ffffff'
+      };
+    }
+
+    function getToneLabel(tone) {
+      const n = Number(tone);
+      if (n <= 8) return `Negro (${n})`;
+      if (n <= 32) return `Gris oscuro (${n})`;
+      if (n <= 62) return `Gris medio (${n})`;
+      if (n <= 88) return `Gris claro (${n})`;
+      return `Blanco (${n})`;
+    }
+
+    function applyTheme() {
+      const theme = state.settings.theme || { accent: '#0000FF', followSystem: false, surfaceTone: 14 };
+      let effectiveTone = theme.surfaceTone;
+      if (theme.followSystem && window.matchMedia) {
+        effectiveTone = window.matchMedia('(prefers-color-scheme: dark)').matches ? 10 : 96;
+      }
+
+      const surf = computeSurfacePalette(effectiveTone);
+      const accentHex = theme.accent || '#0000FF';
+      const accentRgb = hexToRgb(accentHex);
+
+      // Contrast checks: anti-invisibility outline when accent matches surface
+      const accentVsBg = contrastRatio(accentRgb, surf.bgRgb);
+      const accentVsWhite = contrastRatio(accentRgb, { r: 255, g: 255, b: 255 });
+      const accentVsBlack = contrastRatio(accentRgb, { r: 17, g: 24, b: 39 });
+
+      const onAccent = accentVsBlack >= accentVsWhite ? '#111827' : '#ffffff';
+      const needsOutline = accentVsBg < 2.2;
+      const accentOutline = needsOutline ? surf.contrastOutline : 'transparent';
+      const accentBorderWidth = needsOutline ? '1.5px' : '1px';
+      const accentText = accentVsBg < 3.0 ? surf.contrastOutline : accentHex;
+
+      const root = document.documentElement.style;
+      root.setProperty('--accent', accentHex);
+      root.setProperty('--accent-rgb', `${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}`);
+      root.setProperty('--on-accent', onAccent);
+      root.setProperty('--accent-text', accentText);
+      root.setProperty('--accent-outline', accentOutline);
+      root.setProperty('--accent-border-width', accentBorderWidth);
+      root.setProperty('--contrast-outline', surf.contrastOutline);
+
+      root.setProperty('--bg', surf.bg);
+      root.setProperty('--card', surf.card);
+      root.setProperty('--elevated', surf.elevated);
+      root.setProperty('--border', surf.border);
+      root.setProperty('--input-bg', surf.inputBg);
+      root.setProperty('--text', surf.text);
+      root.setProperty('--text-muted', surf.textMuted);
+      root.setProperty('--grid-line', surf.gridLine);
+
+      renderAppearanceControls(accentHex, effectiveTone, theme.followSystem);
+    }
+
+    function renderAppearanceControls(accentHex, effectiveTone, followSystem) {
+      const container = document.getElementById('accent-swatches');
+      const nameLbl = document.getElementById('accent-name-label');
+      const picker = document.getElementById('custom-accent-picker');
+      const hexLbl = document.getElementById('custom-accent-hex');
+      const slider = document.getElementById('surface-slider');
+      const toneLbl = document.getElementById('surface-tone-label');
+      const toggleBtn = document.getElementById('toggle-system-theme');
+      const toggleKnob = document.getElementById('toggle-system-knob');
+
+      let matchedName = 'Personalizado';
+      COLOR_GAMUTS.flat().forEach(c => {
+        if (c.hex.toLowerCase() === accentHex.toLowerCase()) matchedName = c.name;
+      });
+      if (nameLbl) nameLbl.textContent = matchedName;
+      if (picker) picker.value = accentHex;
+      if (hexLbl) hexLbl.textContent = accentHex.toUpperCase();
+      if (slider) slider.value = effectiveTone;
+      if (toneLbl) toneLbl.textContent = getToneLabel(effectiveTone);
+
+      if (toggleBtn && toggleKnob) {
+        toggleBtn.style.backgroundColor = followSystem ? 'var(--accent)' : 'var(--elevated)';
+        toggleKnob.style.transform = followSystem ? 'translateX(20px)' : 'translateX(0px)';
+      }
+
+      if (container) {
+        container.innerHTML = COLOR_GAMUTS.map(row => `
+          <div class="grid grid-cols-3 gap-2">
+            ${row.map(c => {
+              const selected = c.hex.toLowerCase() === accentHex.toLowerCase();
+              return `
+                <button type="button" onclick="setAccentColor('${c.hex}')"
+                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-left transition ${selected ? 't-elevated contrast-ring' : 't-input t-border t-hover'}">
+                  <span class="w-4 h-4 rounded-full shrink-0 border border-black/25" style="background:${c.hex}"></span>
+                  <span class="text-[11px] font-medium t-text truncate">${c.name}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `).join('');
+      }
+    }
+
+    function setAccentColor(hex) {
+      state.settings.theme.accent = hex;
+      saveState();
+      applyTheme();
+    }
+
+    function setCustomAccent(hex) {
+      state.settings.theme.accent = hex;
+      saveState();
+      applyTheme();
+    }
+
+    function toggleFollowSystem() {
+      state.settings.theme.followSystem = !state.settings.theme.followSystem;
+      saveState();
+      applyTheme();
+    }
+
+    function setSurfaceTone(val, disableSystem = false) {
+      state.settings.theme.surfaceTone = Number(val);
+      if (disableSystem) state.settings.theme.followSystem = false;
+      saveState();
+      applyTheme();
+    }
+
+    // =========================================================================
+    // 3. RANKS SYSTEM (COBRE, HIERRO, ORO, DIAMANTE, ELEMENTAL) + AVATARS
+    // =========================================================================
+    const RANKS = {
+      conocido: { key: 'conocido', relLabel: 'Conocid@', rankName: 'Cobre', img: 'Cobre.png', color: '#CD7F32', next: 'amistad' },
+      amistad: { key: 'amistad', relLabel: 'Amistad', rankName: 'Hierro', img: 'Hierro.png', color: '#8A929A', next: 'ligue' },
+      ligue: { key: 'ligue', relLabel: 'Ligue', rankName: 'Oro', img: 'Oro.png', color: '#EAB308', next: 'pareja' },
+      pareja: { key: 'pareja', relLabel: 'Pareja', rankName: 'Diamante', img: 'Diamante.png', color: '#38BDF8', next: null },
+      familiar: { key: 'familiar', relLabel: 'Familiar', rankName: 'Elemental', img: 'Elemental.png', color: '#F97316', next: null }
+    };
+
+    function getFallbackRankSvg(relKey, sizeClass) {
+      const r = RANKS[relKey] || RANKS.amistad;
+      if (relKey === 'familiar') {
+        return `<svg class="${sizeClass} shrink-0" viewBox="0 0 36 36" fill="none">
+          <path d="M18 3L30 8.5V19C30 26.2 24.8 31.2 18 33.5C11.2 31.2 6 26.2 6 19V8.5L18 3Z" fill="#7C2D12" stroke="#F59E0B" stroke-width="2"/>
+          <path d="M18 8L20.6 14.2L27 14.8L22 19.2L23.5 25.5L18 22.1L12.5 25.5L14 19.2L9 14.8L15.4 14.2L18 8Z" fill="#FDE047" stroke="#38BDF8" stroke-width="1"/>
+        </svg>`;
+      }
+      return `<svg class="${sizeClass} shrink-0" viewBox="0 0 36 36" fill="none">
+        <path d="M18 3L30 8.5V19C30 26.2 24.8 31.2 18 33.5C11.2 31.2 6 26.2 6 19V8.5L18 3Z" fill="${r.color}" fill-opacity="0.25" stroke="${r.color}" stroke-width="2"/>
+        <path d="M18 10L20.3 15.1L25.8 15.6L21.6 19.3L22.9 24.6L18 21.8L13.1 24.6L14.4 19.3L10.2 15.6L15.7 15.1L18 10Z" fill="${r.color}"/>
+      </svg>`;
+    }
+
+    function renderRankBadge(relKey, sizeClass = 'w-5 h-5') {
+      const r = RANKS[relKey] || RANKS.amistad;
+      return `
+        <span class="inline-flex items-center justify-center shrink-0" title="${r.rankName} (${r.relLabel})">
+          <img src="${r.img}" alt="${r.rankName}" class="${sizeClass} object-contain"
+               onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';" />
+          <span style="display:none">${getFallbackRankSvg(relKey, sizeClass)}</span>
+        </span>
+      `;
+    }
+
+    function renderAvatarHtml(profile, sizeClass = 'w-9 h-9', textClass = 'text-xs') {
+      if (profile.avatar) {
+        return `<img src="${profile.avatar}" alt="${escapeHtml(profile.name)}" class="${sizeClass} rounded-full object-cover border t-border shrink-0" />`;
+      }
+      const initial = (profile.name || '?').trim().charAt(0).toUpperCase();
+      return `<div class="${sizeClass} rounded-full accent-soft-bg accent-text font-bold ${textClass} flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>`;
+    }
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT & DEFAULT SEED DATA (IN-MEMORY + CLOUD + OPTIONAL FILE)
+    // =========================================================================
+    function getDefaultState() {
+      return {
+        activeSpace: 'expedientes',
+        activeProfileId: 'p_alex',
+        activeTab: 'chat',
+        activeMeTab: 'perfil',
+        activeConflictTab: 'activos',
+        simulatorMode: false,
+        settings: {
+          apiKey: '',
+          lang: 'es',
+          register: 'informal',
+          theme: {
+            accent: '#0000FF',
+            followSystem: false,
+            surfaceTone: 14
+          }
+        },
+        personal: {
+          notes: [
+            { id: 'pn1', date: 'Hoy', text: 'Puse un límite claro sin justificarme de más y mantuve la calma.' }
+          ],
+          reviews: []
+        },
+        profiles: [
+          {
+            id: 'p_alex',
+            name: 'Alex',
+            gender: 'Mujer',
+            relation: 'amistad',
+            avatar: '',
+            balance: 68,
+            pendingUpgrade: {
+              from: 'amistad',
+              to: 'ligue',
+              reason: 'El nivel de balance (68%) y la química reciente sugieren que ya puedes elevar este vínculo de Amistad (Hierro) a Ligue (Oro), o conservarlo como está.'
+            },
+            radar: {
+              Reciprocidad: 7,
+              Apertura: 7,
+              Limites: 6,
+              Reactividad: 6,
+              Inversion: 7
+            },
+            learned: [
+              'Responde mejor cuando no sobreexplicas ni llenas los silencios.',
+              'Muestra más iniciativa cuando le das espacio tras una salida.'
+            ],
+            voiceStyle: 'Mensajes cortos, tono relajado, humor ligero y directo sin parecer forzado.',
+            tastes: ['Café de especialidad', 'Cine indie', 'Caminatas nocturnas'],
+            tactics: [
+              {
+                id: 't1',
+                icon: '⚡',
+                title: 'La Ausencia Crea Valor',
+                why: 'Tu disponibilidad inmediata le quitaba espacio para tomar la iniciativa.',
+                how: 'Iguala su ritmo de respuesta sin reclamar ni dar explicaciones.',
+                when: 'Siempre que notes que tú cargas con todo el peso de la conversación.'
+              },
+              {
+                id: 't2',
+                icon: '🛡️',
+                title: 'Límite sin Justificación',
+                why: 'Explicar de más abría la puerta a negociaciones incómodas.',
+                how: 'Di "hoy no puedo, nos vemos luego" con calma y sin excusas largas.',
+                when: 'Ante planes de último minuto o cambios repentinos.'
+              }
+            ],
+            conflicts: [
+              {
+                id: 'c1',
+                title: 'Desbalance al proponer planes',
+                desc: 'Las últimas tres salidas las propusiste tú; toca observar si toma la iniciativa.',
+                status: 'activos',
+                date: 'Reciente'
+              }
+            ],
+            messages: [
+              {
+                role: 'ai',
+                text: 'Expediente de **Alex** activo (Rango Hierro · Balance 68%).\n\nCuéntame qué pasó o pega un mensaje. Antes de darte una dirección, te preguntaré qué contestarías por instinto.'
+              }
+            ],
+            portableSummary: ''
+          },
+          {
+            id: 'p_mama',
+            name: 'Mamá',
+            gender: 'Mujer',
+            relation: 'familiar',
+            avatar: '',
+            balance: 76,
+            pendingUpgrade: null,
+            radar: {
+              Reciprocidad: 8,
+              Apertura: 7,
+              Limites: 6,
+              Reactividad: 7,
+              Inversion: 9
+            },
+            learned: [
+              'Suele dar consejos desde la preocupación; poner límites con calidez evita discusiones.',
+              'Valora mucho los detalles prácticos y las llamadas breves sin prisa.'
+            ],
+            voiceStyle: 'Cálido, respetuoso pero firme cuando toca defender mis decisiones.',
+            tastes: ['Plantas de interior', 'Té de manzanilla', 'Música clásica'],
+            tactics: [
+              {
+                id: 'tm1',
+                icon: '🌿',
+                title: 'Calidez con Frontera Clara',
+                why: 'Responder a la defensiva escalaba el conflicto innecesariamente.',
+                how: 'Agradece la intención primero y luego declara tu decisión en una frase corta.',
+                when: 'Cuando opine sobre decisiones personales importantes.'
+              }
+            ],
+            conflicts: [],
+            messages: [
+              {
+                role: 'ai',
+                text: 'Expediente familiar de **Mamá** activo (Rango Elemental · Balance 76%).\n\nAquí cuidamos tanto el vínculo como tus límites personales. ¿Qué situación quieres revisar hoy?'
+              }
+            ],
+            portableSummary: ''
+          }
+        ]
+      };
+    }
+
+    let state = getDefaultState();
+    window.getFulcroState = () => state;
+    let attachedImageBase64 = null;
+    let newProfileAvatarBase64 = '';
+    let isAILoading = false;
+    let localFileHandle = null;
+    let localFileName = '';
+    let fileWriteQueue = Promise.resolve();
+    let cloudSaveTimer = null;
+
+    function isFileSystemAccessSupported() {
+      return typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
+    }
+
+    function writeToLinkedFile() {
+      if (!localFileHandle) return;
+      const snapshot = JSON.stringify(state, null, 2);
+      fileWriteQueue = fileWriteQueue.then(async () => {
+        try {
+          const writable = await localFileHandle.createWritable();
+          await writable.write(snapshot);
+          await writable.close();
+        } catch (err) {
+          console.error('Error escribiendo archivo físico:', err);
+          showToast('No se pudo escribir en el archivo vinculado. Vuelve a vincularlo.');
+        }
+      });
+    }
+
+    function saveState() {
+      // 1. Sync automatically to Cloud Account (debounced for smooth typing)
+      if (window.FulcroCloud) {
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(() => {
+          window.FulcroCloud.save(state);
+        }, 350);
+      }
+
+      // 2. Also write directly to optional linked physical file on device
+      if (localFileHandle) {
+        writeToLinkedFile();
+      }
+    }
+
+    // Called by Cloud module when remote account state loads or updates
+    window.applyCloudState = function(remoteState) {
+      if (!remoteState || !Array.isArray(remoteState.profiles) || remoteState.profiles.length === 0) return;
+      const def = getDefaultState();
+      state = {
+        ...def,
+        ...remoteState,
+        settings: {
+          ...def.settings,
+          ...(remoteState.settings || {}),
+          theme: {
+            ...def.settings.theme,
+            ...(remoteState.settings?.theme || {})
+          }
+        },
+        personal: {
+          ...def.personal,
+          ...(remoteState.personal || {})
+        }
+      };
+      if (!state.profiles.some(p => p.id === state.activeProfileId)) {
+        state.activeProfileId = state.profiles[0].id;
+      }
+      applyTheme();
+      renderAll();
+      updateStorageStatusUI();
+    };
+
+    async function handleGoogleSignIn() {
+      if (!window.FulcroCloud) {
+        showToast('Servicio de nube no disponible todavía.');
+        return;
+      }
+      await window.FulcroCloud.signInWithGoogle();
+    }
+
+    async function handleGoogleSignOut() {
+      if (!window.FulcroCloud) return;
+      await window.FulcroCloud.signOutGoogle();
+    }
+
+    async function linkNewLocalFile() {
+      if (!isFileSystemAccessSupported()) {
+        exportFullJSON();
+        showToast('Tu navegador móvil no permite autoguardado directo; se descargó tu archivo .json.');
+        return;
+      }
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: 'fulcro-historial.json',
+          types: [{ description: 'Archivo Fulcro (JSON)', accept: { 'application/json': ['.json'] } }]
+        });
+        localFileHandle = handle;
+        localFileName = handle.name || 'fulcro-historial.json';
+        writeToLinkedFile();
+        updateStorageStatusUI();
+        showToast(`Archivo "${localFileName}" vinculado con autoguardado.`);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('No se pudo vincular el archivo.');
+        }
+      }
+    }
+
+    async function openExistingLocalFile() {
+      if (!isFileSystemAccessSupported()) {
+        const fallbackInput = document.getElementById('fallback-import-json');
+        if (fallbackInput) { fallbackInput.value = ''; fallbackInput.click(); }
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'Archivo Fulcro (JSON)', accept: { 'application/json': ['.json'] } }],
+          multiple: false
+        });
+        const file = await handle.getFile();
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed.profiles || !Array.isArray(parsed.profiles)) {
+          throw new Error('Formato inválido');
+        }
+        localFileHandle = handle;
+        localFileName = handle.name || file.name;
+        state = {
+          ...getDefaultState(),
+          ...parsed,
+          settings: {
+            ...getDefaultState().settings,
+            ...(parsed.settings || {}),
+            theme: { ...getDefaultState().settings.theme, ...(parsed.settings?.theme || {}) }
+          }
+        };
+        saveState();
+        applyTheme();
+        renderAll();
+        updateStorageStatusUI();
+        closeAllModals();
+        showToast(`Cargado y vinculado: ${localFileName}`);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('No se pudo abrir el archivo seleccionado.');
+        }
+      }
+    }
+
+    function updateStorageStatusUI() {
+      const dot = document.getElementById('storage-status-dot');
+      const label = document.getElementById('storage-status-label');
+      const badge = document.getElementById('settings-file-badge');
+      const bitacoraStatus = document.getElementById('bitacora-file-status');
+      const fsNote = document.getElementById('settings-fs-note');
+
+      const cloudBadge = document.getElementById('cloud-sync-badge');
+      const userAvatar = document.getElementById('cloud-user-avatar');
+      const userName = document.getElementById('cloud-user-name');
+      const userSub = document.getElementById('cloud-user-sub');
+      const btnSignIn = document.getElementById('btn-google-signin');
+      const btnSignOut = document.getElementById('btn-google-signout');
+
+      const cloud = window.FulcroCloud ? window.FulcroCloud.getStatus() : { connected: false };
+
+      if (cloud.connected) {
+        if (dot) dot.className = cloud.syncing ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0' : 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        if (label) label.textContent = cloud.isGoogle ? (cloud.displayName || cloud.email || 'Cuenta Google') : 'Nube activa';
+        if (cloudBadge) cloudBadge.textContent = cloud.syncing ? 'Guardando...' : 'Sincronizado';
+
+        if (userAvatar) {
+          if (cloud.photoURL) {
+            userAvatar.innerHTML = `<img src="${cloud.photoURL}" alt="Google" class="w-full h-full object-cover" />`;
+          } else {
+            userAvatar.textContent = cloud.isGoogle ? (cloud.displayName || 'G').charAt(0).toUpperCase() : '☁';
+          }
+        }
+        if (userName) userName.textContent = cloud.isGoogle ? (cloud.displayName || 'Cuenta de Google') : 'Sesión en la nube activa';
+        if (userSub) userSub.textContent = cloud.isGoogle ? (cloud.email || cloud.uid) : `ID: ${cloud.uid}`;
+
+        if (btnSignIn) btnSignIn.classList.toggle('hidden', !!cloud.isGoogle);
+        if (btnSignOut) btnSignOut.classList.toggle('hidden', !cloud.isGoogle);
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        if (label) label.textContent = localFileHandle ? localFileName : 'Solo sesión';
+        if (cloudBadge) cloudBadge.textContent = 'Sin conexión nube';
+        if (userName) userName.textContent = 'Sin cuenta vinculada';
+        if (userSub) userSub.textContent = 'Vincula Google o guarda una copia .json en tu dispositivo.';
+        if (btnSignIn) btnSignIn.classList.remove('hidden');
+        if (btnSignOut) btnSignOut.classList.add('hidden');
+      }
+
+      if (localFileHandle) {
+        if (badge) badge.textContent = `Vinculado: ${localFileName}`;
+        if (bitacoraStatus) bitacoraStatus.textContent = `Copia física conectada a "${localFileName}" + sincronización en la nube.`;
+      } else {
+        if (badge) badge.textContent = 'Opcional';
+        if (bitacoraStatus) bitacoraStatus.textContent = 'Tu progreso se guarda en tu cuenta. También puedes guardar o abrir una copia .json en tu equipo.';
+      }
+
+      if (fsNote && !isFileSystemAccessSupported()) {
+        fsNote.innerHTML = 'Tu progreso se sincroniza en tu cuenta. Si deseas además una copia en tu celular, usa <strong class="t-text">Crear / Vincular</strong> para descargar tu <strong class="t-text">.json</strong> y <strong class="t-text">Abrir archivo</strong> para importarlo.';
+      }
+    }
+
+    function getActiveProfile() {
+      return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+    }
+
+    // =========================================================================
+    // 5. UI NAVIGATION, RENDERING & MODALS
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function toggleMobileDrawer(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (!sidebar || !backdrop) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function setSpace(space) {
+      state.activeSpace = space;
+      saveState();
+      renderAll();
+      toggleMobileDrawer(false);
+    }
+
+    function selectProfile(id) {
+      state.activeProfileId = id;
+      state.activeSpace = 'expedientes';
+      state.simulatorMode = false;
+      saveState();
+      renderAll();
+      toggleMobileDrawer(false);
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderExpedienteTabs();
+      renderActiveTabContent();
+    }
+
+    function setMeTab(tab) {
+      state.activeMeTab = tab;
+      saveState();
+      renderMiEspacio();
+    }
+
+    function openModal(modalId) {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (!backdrop) return;
+      Array.from(backdrop.children).forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(modalId);
+      if (target) target.classList.remove('hidden');
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeAllModals() {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (!backdrop) return;
+      backdrop.classList.add('hidden');
+      Array.from(backdrop.children).forEach(el => el.classList.add('hidden'));
+    }
+
+    function renderAll() {
+      applyTranslations();
+      renderSpaceSwitcher();
+      renderSidebarProfiles();
+      renderTopbar();
+      renderNotificationBadge();
+
+      const viewExp = document.getElementById('view-expedientes');
+      const viewMe = document.getElementById('view-miespacio');
+      const btnGifts = document.getElementById('btn-topbar-gifts');
+
+      if (state.activeSpace === 'expedientes') {
+        viewExp.classList.remove('hidden');
+        viewMe.classList.add('hidden');
+        if (btnGifts) btnGifts.classList.remove('hidden');
+        renderBalanceBar();
+        renderExpedienteTabs();
+        renderActiveTabContent();
+      } else {
+        viewExp.classList.add('hidden');
+        viewMe.classList.remove('hidden');
+        if (btnGifts) btnGifts.classList.add('hidden');
+        renderMiEspacio();
+      }
+    }
+
+    function renderSpaceSwitcher() {
+      const btnExp = document.getElementById('space-btn-expedientes');
+      const btnMe = document.getElementById('space-btn-miespacio');
+      if (!btnExp || !btnMe) return;
+      if (state.activeSpace === 'expedientes') {
+        btnExp.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 accent-bg';
+        btnMe.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 t-muted t-hover';
+      } else {
+        btnExp.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 t-muted t-hover';
+        btnMe.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 accent-bg';
+      }
+    }
+
+    function renderSidebarProfiles() {
+      const list = document.getElementById('sidebar-profiles-list');
+      if (!list) return;
+      list.innerHTML = state.profiles.map(p => {
+        const active = state.activeSpace === 'expedientes' && p.id === state.activeProfileId;
+        const rank = RANKS[p.relation] || RANKS.amistad;
+        return `
+          <button onclick="selectProfile('${p.id}')"
+            class="w-full p-2 rounded-xl border text-left transition flex items-center gap-2.5 ${active ? 't-elevated contrast-ring' : 't-input t-border t-hover'}">
+            ${renderAvatarHtml(p, 'w-9 h-9', 'text-xs')}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold t-text truncate">${escapeHtml(p.name)}</span>
+                ${renderRankBadge(p.relation, 'w-4 h-4')}
+              </div>
+              <div class="flex items-center justify-between text-[10px] t-muted mt-0.5">
+                <span>${rank.rankName}</span>
+                <span class="font-semibold accent-text">${p.balance}%</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTopbar() {
+      const ctx = document.getElementById('topbar-context');
+      if (!ctx) return;
+      if (state.activeSpace === 'miespacio') {
+        ctx.innerHTML = `
+          <div class="w-9 h-9 rounded-full accent-soft-bg accent-text flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold t-text truncate">${t('space_me')}</div>
+            <div class="text-[11px] t-muted truncate">${t('my_radar_sub')}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const p = getActiveProfile();
+      const rank = RANKS[p.relation] || RANKS.amistad;
+      ctx.innerHTML = `
+        <button onclick="triggerEditActiveAvatar()" class="relative group shrink-0" title="Cambiar foto de perfil">
+          ${renderAvatarHtml(p, 'w-9 h-9', 'text-xs')}
+          <span class="absolute inset-0 rounded-full bg-black/45 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[10px] text-white">✎</span>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-bold t-text truncate">${escapeHtml(p.name)}</span>
+            ${renderRankBadge(p.relation, 'w-5 h-5')}
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] t-muted">
+            <span class="px-1.5 py-0.2 rounded t-elevated border t-border text-[10px] font-medium">${rank.rankName} · ${rank.relLabel}</span>
+            <span class="font-semibold accent-text">${p.balance}%</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBalanceBar() {
+      const p = getActiveProfile();
+      const fill = document.getElementById('balance-bar-fill');
+      const text = document.getElementById('balance-value-text');
+      if (fill) fill.style.width = `${p.balance}%`;
+      if (text) text.textContent = `${p.balance}%`;
+    }
+
+    function renderExpedienteTabs() {
+      const container = document.getElementById('expediente-tabs');
+      if (!container) return;
+      const tabs = [
+        { id: 'chat', label: t('tab_chat') },
+        { id: 'perfil', label: t('tab_perfil') },
+        { id: 'arsenal', label: t('tab_arsenal') },
+        { id: 'conflictos', label: t('tab_conflictos') },
+        { id: 'bitacora', label: t('tab_bitacora') }
+      ];
+      container.innerHTML = tabs.map(tb => {
+        const active = state.activeTab === tb.id;
+        return `
+          <button onclick="setTab('${tb.id}')"
+            class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold transition truncate ${active ? 'accent-bg' : 't-muted t-hover'}">
+            ${tb.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveTabContent() {
+      ['chat', 'perfil', 'arsenal', 'conflictos', 'bitacora'].forEach(id => {
+        const sec = document.getElementById(`tab-${id}`);
+        if (sec) sec.classList.toggle('hidden', state.activeTab !== id);
+      });
+      if (state.activeTab === 'chat') renderChat();
+      if (state.activeTab === 'perfil') renderPerfil();
+      if (state.activeTab === 'arsenal') renderArsenal();
+      if (state.activeTab === 'conflictos') renderConflictos();
+      if (state.activeTab === 'bitacora') renderBitacora();
+    }
+
+    // =========================================================================
+    // 6. PROFILE CREATION & AVATAR COMPRESSION
+    // =========================================================================
+    function compressImageFile(file, maxSize = 256, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > height) {
+              if (width > maxSize) { height = Math.round(height * (maxSize / width)); width = maxSize; }
+            } else {
+              if (height > maxSize) { width = Math.round(width * (maxSize / height)); height = maxSize; }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openNewProfileModal() {
+      newProfileAvatarBase64 = '';
+      document.getElementById('np-name').value = '';
+      document.getElementById('np-gender').value = 'Mujer';
+      document.getElementById('np-relation').value = 'conocido';
+      document.getElementById('np-avatar-input').value = '';
+      document.getElementById('np-avatar-remove').classList.add('hidden');
+      document.getElementById('np-avatar-preview').innerHTML = '?';
+      openModal('modal-new-profile');
+    }
+
+    function updateNewProfilePreviewInitial(val) {
+      if (newProfileAvatarBase64) return;
+      const preview = document.getElementById('np-avatar-preview');
+      if (preview) preview.textContent = (val || '?').trim().charAt(0).toUpperCase() || '?';
+    }
+
+    async function handleNewProfileAvatar(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        newProfileAvatarBase64 = await compressImageFile(file, 220, 0.8);
+        const preview = document.getElementById('np-avatar-preview');
+        preview.innerHTML = `<img src="${newProfileAvatarBase64}" class="w-full h-full object-cover" alt="Avatar" />`;
+        document.getElementById('np-avatar-remove').classList.remove('hidden');
+      } catch (e) {
+        showToast('No se pudo procesar la imagen.');
+      }
+    }
+
+    function clearNewProfileAvatar() {
+      newProfileAvatarBase64 = '';
+      document.getElementById('np-avatar-input').value = '';
+      document.getElementById('np-avatar-remove').classList.add('hidden');
+      updateNewProfilePreviewInitial(document.getElementById('np-name').value);
+    }
+
+    function triggerEditActiveAvatar() {
+      const input = document.getElementById('edit-avatar-input');
+      if (input) { input.value = ''; input.click(); }
+    }
+
+    async function handleEditActiveAvatar(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const p = getActiveProfile();
+        p.avatar = await compressImageFile(file, 220, 0.8);
+        saveState();
+        renderAll();
+        showToast('Foto de perfil actualizada.');
+      } catch (e) {
+        showToast('No se pudo cargar la foto.');
+      }
+    }
+
+    function removeActiveAvatar() {
+      const p = getActiveProfile();
+      p.avatar = '';
+      saveState();
+      renderAll();
+      showToast('Foto eliminada.');
+    }
+
+    function createProfile(event) {
+      event.preventDefault();
+      const name = document.getElementById('np-name').value.trim();
+      const gender = document.getElementById('np-gender').value;
+      const relation = document.getElementById('np-relation').value;
+      if (!name) return;
+
+      const rank = RANKS[relation] || RANKS.conocido;
+      const newProf = {
+        id: 'p_' + Date.now(),
+        name,
+        gender,
+        relation,
+        avatar: newProfileAvatarBase64 || '',
+        balance: 50,
+        pendingUpgrade: null,
+        radar: { Reciprocidad: 5, Apertura: 5, Limites: 5, Reactividad: 5, Inversion: 5 },
+        learned: [],
+        voiceStyle: '',
+        tastes: [],
+        tactics: [],
+        conflicts: [],
+        messages: [
+          {
+            role: 'ai',
+            text: `Expediente de **${name}** abierto (Rango ${rank.rankName} · ${rank.relLabel}).\n\nCuéntame qué está pasando o pega una captura. Recuerda: primero te preguntaré qué contestarías por instinto.`
+          }
+        ],
+        portableSummary: ''
+      };
+
+      state.profiles.unshift(newProf);
+      state.activeProfileId = newProf.id;
+      state.activeSpace = 'expedientes';
+      state.activeTab = 'chat';
+      saveState();
+      closeAllModals();
+      renderAll();
+      showToast(`Expediente de ${name} creado.`);
+    }
+
+    function deleteActiveProfile() {
+      if (state.profiles.length <= 1) {
+        showToast('Debes conservar al menos un expediente.');
+        return;
+      }
+      const p = getActiveProfile();
+      state.profiles = state.profiles.filter(x => x.id !== p.id);
+      state.activeProfileId = state.profiles[0].id;
+      saveState();
+      renderAll();
+      showToast(`Expediente de ${p.name} eliminado.`);
+    }
+
+    // =========================================================================
+    // 7. CHAT, SIMULATOR & GEMINI AI INTEGRATION
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function formatMarkdownSimple(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderChat() {
+      const p = getActiveProfile();
+      const box = document.getElementById('chat-messages');
+      const simBanner = document.getElementById('simulator-banner');
+      if (simBanner) simBanner.classList.toggle('hidden', !state.simulatorMode);
+      if (!box) return;
+
+      box.innerHTML = p.messages.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'} fade-in">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border ${isUser ? 'accent-bg' : 't-card t-border t-text'}">
+              ${m.image ? `<img src="${m.image}" class="max-w-[200px] rounded-xl mb-2 border border-white/15" alt="Captura" />` : ''}
+              <div>${formatMarkdownSimple(m.text)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (isAILoading) {
+        box.innerHTML += `
+          <div class="flex justify-start">
+            <div class="t-card border t-border rounded-2xl px-4 py-3 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
+            </div>
+          </div>
+        `;
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function handleImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        attachedImageBase64 = await compressImageFile(file, 900, 0.8);
+        document.getElementById('image-preview-thumb').src = attachedImageBase64;
+        document.getElementById('image-preview-container').classList.remove('hidden');
+      } catch (e) {
+        showToast('No se pudo adjuntar la captura.');
+      }
+    }
+
+    function clearAttachedImage() {
+      attachedImageBase64 = null;
+      document.getElementById('chat-image-input').value = '';
+      document.getElementById('image-preview-container').classList.add('hidden');
+    }
+
+    function buildSystemPrompt(profile) {
+      const rank = RANKS[profile.relation] || RANKS.amistad;
+      const isRomance = profile.relation === 'ligue' || profile.relation === 'pareja';
+      const langMap = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', it: 'Italiano', de: 'Deutsch' };
+      const langName = langMap[state.settings.lang] || 'Español';
+      const regRule = state.settings.register === 'formal'
+        ? 'Usa un registro FORMAL, claro y respetuoso, sin modismos excesivos.'
+        : 'Usa un registro INFORMAL, cercano, directo y natural con el usuario.';
+
+      const framework = isRomance
+        ? 'Combina "El Arte de la Seducción" (tensión, ritmo, no perseguir) con "Modelos" y "Maneras de amar" (honestidad emocional, apego sano).'
+        : 'Combina "Las 48 leyes del poder" (dinámicas de poder, igualar inversión, escasez) con "Comunicación No Violenta" y Dale Carnegie (calidez genuina, límites sanos).';
+
+      return `Actúa como Fulcro, estratega interpersonal realista. Responde siempre en ${langName}. ${regRule}
+Marco de referencia: ${framework}
+Persona del expediente: ${profile.name} (${profile.gender}), Relación: ${rank.relLabel} (Rango ${rank.rankName}), Nivel de balance actual: ${profile.balance}%.
+Estilo de voz del usuario con esta persona: ${profile.voiceStyle || 'Natural y directo'}.
+Reglas clave:
+- Párrafos cortos y directos, cero sermones ni menús de opciones múltiples.
+- Si es un análisis de chat nuevo, pregunta primero "¿Qué le contestarías por instinto y por qué?" antes de dar la respuesta final.
+- Acepta cortes tajantes o silencio cuando la dignidad lo amerite.
+- Al sugerir textos para enviar, imita exactamente el estilo natural del usuario.
+${state.simulatorMode ? 'MODO SIMULADOR EN PERSONA ACTIVO: Interpreta directamente a ' + profile.name + ' en una escena realista cara a cara. No rompas el personaje hasta que el usuario termine la escena.' : ''}`;
+    }
+
+    async function callGeminiAPI(promptText, systemInstruction, imageBase64 = null) {
+      const apiKey = (state.settings.apiKey || '').trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const parts = [{ text: promptText }];
+      if (imageBase64) {
+        const cleanData = imageBase64.split(',')[1];
+        parts.push({ inlineData: { mimeType: 'image/jpeg', data: cleanData } });
+      }
+
+      const payload = {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts }]
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            if (attempt < delays.length && (res.status === 429 || res.status >= 500)) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            return null;
+          }
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          return null;
+        }
+      }
+      return null;
+    }
+
+    function generateLocalFallbackReply(profile, userText) {
+      if (state.simulatorMode) {
+        return `(${profile.name} te mira en silencio un segundo antes de responder): "Bueno, tampoco es para que te pongas así... ¿de verdad crees que fue para tanto?"\n\n*(Modo demo local: responde en el momento o pulsa "Terminar y evaluar".)*`;
+      }
+      const lower = userText.toLowerCase();
+      if (lower.includes('instinto') || lower.includes('contestaría') || profile.messages.length > 2) {
+        return `Buen filtro. Lo importante aquí con **${profile.name}** es no sobreexplicar ni ceder terreno por ansiedad.\n\nMantén una respuesta breve en tu propia voz, iguala su nivel de inversión y deja espacio para ver si responde con hechos.\n\n*(Conecta tu API Key en el candado superior para análisis completo con Gemini).*`;
+      }
+      return `Entendido. Antes de darte una dirección concreta con **${profile.name}**, dime: **¿qué le contestarías tú ahorita por instinto y por qué?**\n\nAsí pulimos tu propia voz y evitamos sonar artificiales.`;
+    }
+
+    async function handleChatSubmit(event) {
+      event.preventDefault();
+      if (isAILoading) return;
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text && !attachedImageBase64) return;
+
+      const p = getActiveProfile();
+      const imgToSend = attachedImageBase64;
+      p.messages.push({ role: 'user', text: text || '[Captura adjunta]', image: imgToSend });
+      input.value = '';
+      clearAttachedImage();
+      isAILoading = true;
+      saveState();
+      renderChat();
+
+      try {
+        const historyText = p.messages.slice(-8).map(m => `${m.role === 'user' ? 'Usuario' : 'Fulcro'}: ${m.text}`).join('\n');
+        const aiReply = await callGeminiAPI(historyText, buildSystemPrompt(p), imgToSend);
+        p.messages.push({ role: 'ai', text: aiReply || generateLocalFallbackReply(p, text) });
+        autoRecalculateBalance(p);
+      } catch (err) {
+        p.messages.push({ role: 'ai', text: generateLocalFallbackReply(p, text) });
+      } finally {
+        isAILoading = false;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function autoRecalculateBalance(profile) {
+      const vals = Object.values(profile.radar || {});
+      const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 5;
+      const activeConflicts = (profile.conflicts || []).filter(c => c.status === 'activos').length;
+      const computed = Math.max(10, Math.min(98, Math.round(avg * 10 - activeConflicts * 4)));
+      profile.balance = computed;
+
+      const rank = RANKS[profile.relation];
+      if (rank && rank.next && computed >= 65 && !profile.pendingUpgrade) {
+        const nextRank = RANKS[rank.next];
+        profile.pendingUpgrade = {
+          from: rank.key,
+          to: nextRank.key,
+          reason: `El balance con ${profile.name} llegó a ${computed}%. Puedes elevar el vínculo de ${rank.relLabel} (${rank.rankName}) a ${nextRank.relLabel} (${nextRank.rankName}) o conservarlo.`
+        };
+      }
+    }
+
+    function startSimulator() {
+      const p = getActiveProfile();
+      state.simulatorMode = true;
+      p.messages.push({
+        role: 'ai',
+        text: `**Escena en persona iniciada con ${p.name}:**\n\nSe cruzan de imprevisto y, después de un saludo corto, notas cierta tensión en su tono: *"Oye, últimamente andas muy desaparecido, ¿todo bien o ya te aburriste?"*\n\nResponde tal como lo dirías cara a cara.`
+      });
+      saveState();
+      renderChat();
+    }
+
+    async function endSimulatorAndEvaluate() {
+      const p = getActiveProfile();
+      state.simulatorMode = false;
+      isAILoading = true;
+      renderChat();
+      try {
+        const recent = p.messages.slice(-6).map(m => `${m.role}: ${m.text}`).join('\n');
+        const evalPrompt = `Evalúa mi desempeño en la escena en persona anterior con ${p.name}. Dime en 3 puntos breves: coherencia, postura y qué detalle de tono o lenguaje corporal mejorarlo.\n\n${recent}`;
+        const reply = await callGeminiAPI(evalPrompt, buildSystemPrompt(p));
+        p.messages.push({
+          role: 'ai',
+          text: reply || `**Evaluación del simulador:**\n\n1. Mantuviste una postura clara sin justificarte de más.\n2. Sostén una pausa de 2 segundos antes de contestar en persona para proyectar calma.\n3. Recuerda mantener contacto visual relajado al cerrar el tema.`
+        });
+      } catch (e) {
+        p.messages.push({ role: 'ai', text: 'Simulador cerrado. Buen ejercicio para sostener postura sin pantalla.' });
+      } finally {
+        isAILoading = false;
+        saveState();
+        renderAll();
+      }
+    }
+
+    async function syncProfileWithAI() {
+      const p = getActiveProfile();
+      const btn = document.getElementById('btn-sync-ai');
+      if (btn) btn.disabled = true;
+      showToast('Sincronizando análisis...');
+      try {
+        const prompt = `Basado en el historial con ${p.name}, devuelve ÚNICAMENTE un JSON válido con este formato: {"radar":{"Reciprocidad":7,"Apertura":7,"Limites":6,"Reactividad":6,"Inversion":7},"learned":"una frase breve sobre un patrón observado"}.\nHistorial:\n${p.messages.slice(-8).map(m => m.text).join('\n')}`;
+        const raw = await callGeminiAPI(prompt, 'Devuelve solo JSON válido sin bloques markdown.');
+        if (raw) {
+          const match = raw.match(/\{[\s\S]*\}/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (parsed.radar) p.radar = { ...p.radar, ...parsed.radar };
+            if (parsed.learned && !p.learned.includes(parsed.learned)) p.learned.unshift(parsed.learned);
+          }
+        }
+        autoRecalculateBalance(p);
+        saveState();
+        renderAll();
+        showToast('Balance y radar actualizados.');
+      } catch (e) {
+        autoRecalculateBalance(p);
+        saveState();
+        renderAll();
+        showToast('Balance recalculado localmente.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 8. PERFIL, RADAR SVG, ARSENAL, CONFLICTOS & BITÁCORA
+    // =========================================================================
+    function renderRadarSVG(svgId, labels, values) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const cx = 160, cy = 135, maxR = 88;
+      const count = labels.length;
+      const angleStep = (Math.PI * 2) / count;
+
+      let gridHtml = '';
+      [0.25, 0.5, 0.75, 1].forEach(scale => {
+        const pts = labels.map((_, i) => {
+          const a = i * angleStep - Math.PI / 2;
+          return `${(cx + Math.cos(a) * maxR * scale).toFixed(1)},${(cy + Math.sin(a) * maxR * scale).toFixed(1)}`;
+        }).join(' ');
+        gridHtml += `<polygon points="${pts}" fill="none" stroke="var(--grid-line)" stroke-width="1" />`;
+      });
+
+      let axesHtml = '';
+      let labelHtml = '';
+      const dataPts = labels.map((lbl, i) => {
+        const a = i * angleStep - Math.PI / 2;
+        const xEnd = cx + Math.cos(a) * maxR;
+        const yEnd = cy + Math.sin(a) * maxR;
+        axesHtml += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="var(--grid-line)" stroke-width="1" />`;
+
+        const lx = cx + Math.cos(a) * (maxR + 22);
+        const ly = cy + Math.sin(a) * (maxR + 18);
+        labelHtml += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--text-muted)" font-size="10" font-weight="600">${lbl}</text>`;
+
+        const ratio = Math.max(0.1, Math.min(1, (values[i] || 5) / 10));
+        return `${(cx + Math.cos(a) * maxR * ratio).toFixed(1)},${(cy + Math.sin(a) * maxR * ratio).toFixed(1)}`;
+      }).join(' ');
+
+      svg.innerHTML = `
+        ${gridHtml}
+        ${axesHtml}
+        <polygon points="${dataPts}" fill="rgba(var(--accent-rgb), 0.25)" stroke="var(--accent-text)" stroke-width="2" />
+        ${labelHtml}
+      `;
+    }
+
+    function renderPerfil() {
+      const p = getActiveProfile();
+      const rank = RANKS[p.relation] || RANKS.amistad;
+
+      const idCard = document.getElementById('perfil-identity-card');
+      if (idCard) {
+        idCard.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${renderAvatarHtml(p, 'w-14 h-14', 'text-lg')}
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold t-text">${escapeHtml(p.name)}</h2>
+                ${renderRankBadge(p.relation, 'w-6 h-6')}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-xs t-muted">
+                <span class="px-2 py-0.5 rounded-lg t-elevated border t-border font-medium">${rank.rankName} · ${rank.relLabel}</span>
+                <span>${p.gender}</span>
+                <span class="font-bold accent-text">Balance ${p.balance}%</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="triggerEditActiveAvatar()" class="px-3 py-1.5 rounded-xl accent-soft-bg accent-text text-xs font-semibold">Cambiar foto</button>
+            ${p.avatar ? `<button onclick="removeActiveAvatar()" class="px-2.5 py-1.5 rounded-xl t-elevated border t-border text-xs text-red-500">Quitar</button>` : ''}
+            <button onclick="deleteActiveProfile()" class="px-2.5 py-1.5 rounded-xl t-elevated border t-border text-xs text-red-500" title="Eliminar expediente">🗑</button>
+          </div>
+        `;
+      }
+
+      const keys = ['Reciprocidad', 'Apertura', 'Limites', 'Reactividad', 'Inversion'];
+      const displayLabels = ['Reciprocidad', 'Apertura', 'Límites', 'Ego/Reac.', 'Inversión'];
+      const vals = keys.map(k => p.radar?.[k] ?? 5);
+      const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+
+      document.getElementById('radar-average').textContent = avg;
+      renderRadarSVG('radar-svg', displayLabels, vals);
+
+      const metricsEl = document.getElementById('radar-metrics-list');
+      metricsEl.innerHTML = displayLabels.map((lbl, i) => `
+        <div>
+          <div class="text-[10px] t-muted truncate">${lbl}</div>
+          <div class="text-xs font-bold accent-text">${vals[i]}/10</div>
+        </div>
+      `).join('');
+
+      const learnedEl = document.getElementById('learned-list');
+      learnedEl.innerHTML = (p.learned || []).length
+        ? p.learned.map((note, idx) => `
+            <li class="p-2.5 rounded-xl t-input border t-border flex items-start justify-between gap-2">
+              <span>• ${escapeHtml(note)}</span>
+              <button onclick="removeLearnedNote(${idx})" class="t-muted hover:text-red-500 text-xs">&times;</button>
+            </li>
+          `).join('')
+        : `<li class="t-muted italic">Aún no hay patrones registrados.</li>`;
+
+      const voiceEl = document.getElementById('voice-style-input');
+      if (voiceEl) voiceEl.value = p.voiceStyle || '';
+    }
+
+    function addLearnedNote(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-learned-input');
+      const val = input.value.trim();
+      if (!val) return;
+      getActiveProfile().learned.unshift(val);
+      input.value = '';
+      saveState();
+      renderPerfil();
+    }
+
+    function removeLearnedNote(idx) {
+      getActiveProfile().learned.splice(idx, 1);
+      saveState();
+      renderPerfil();
+    }
+
+    function saveVoiceStyle(val) {
+      getActiveProfile().voiceStyle = val;
+      saveState();
+    }
+
+    function renderArsenal() {
+      const p = getActiveProfile();
+      const grid = document.getElementById('arsenal-grid');
+      if (!grid) return;
+      if (!p.tactics.length) {
+        grid.innerHTML = `<div class="col-span-full t-card border t-border rounded-2xl p-6 text-center text-xs t-muted">Aún no has desbloqueado tácticas para ${escapeHtml(p.name)}.</div>`;
+        return;
+      }
+      grid.innerHTML = p.tactics.map(tac => `
+        <button onclick="openTacticDetail('${tac.id}')" class="t-card border t-border rounded-2xl p-3.5 text-left t-hover transition flex flex-col gap-2">
+          <div class="w-9 h-9 rounded-xl accent-soft-bg accent-text flex items-center justify-center text-base">${tac.icon || '⚡'}</div>
+          <div class="text-xs font-semibold t-text line-clamp-2">${escapeHtml(tac.title)}</div>
+          <div class="text-[10px] t-muted line-clamp-2">${escapeHtml(tac.how)}</div>
+        </button>
+      `).join('');
+    }
+
+    function openTacticDetail(id) {
+      const p = getActiveProfile();
+      const tac = p.tactics.find(x => x.id === id);
+      if (!tac) return;
+      document.getElementById('td-icon').textContent = tac.icon || '⚡';
+      document.getElementById('td-title').textContent = tac.title;
+      document.getElementById('td-why').textContent = tac.why;
+      document.getElementById('td-how').textContent = tac.how;
+      document.getElementById('td-when').textContent = tac.when;
+      document.getElementById('td-delete-btn').onclick = () => {
+        p.tactics = p.tactics.filter(x => x.id !== id);
+        saveState();
+        closeAllModals();
+        renderArsenal();
+      };
+      openModal('modal-tactic-detail');
+    }
+
+    function createManualTactic(event) {
+      event.preventDefault();
+      const p = getActiveProfile();
+      p.tactics.unshift({
+        id: 'tac_' + Date.now(),
+        icon: '🎯',
+        title: document.getElementById('nt-title').value.trim(),
+        why: document.getElementById('nt-why').value.trim(),
+        how: document.getElementById('nt-how').value.trim(),
+        when: document.getElementById('nt-when').value.trim()
+      });
+      event.target.reset();
+      saveState();
+      closeAllModals();
+      renderArsenal();
+      showToast('Táctica añadida al arsenal.');
+    }
+
+    async function generateTacticWithAI() {
+      const p = getActiveProfile();
+      showToast('Generando táctica...');
+      try {
+        const prompt = `Genera una táctica interpersonal realista para ${p.name} en formato JSON exacto: {"title":"...","why":"...","how":"...","when":"..."}`;
+        const raw = await callGeminiAPI(prompt, buildSystemPrompt(p));
+        let tac = {
+          id: 'tac_' + Date.now(),
+          icon: '⚡',
+          title: 'Ritmo Propio sin Ansiedad',
+          why: 'Evita ceder el control de la dinámica por urgencia emocional.',
+          how: 'Responde cuando tengas calma real, sin llenar silencios por nervios.',
+          when: 'Cuando sientas presión por obtener una respuesta rápida.'
+        };
+        if (raw) {
+          const match = raw.match(/\{[\s\S]*\}/);
+          if (match) tac = { ...tac, ...JSON.parse(match[0]) };
+        }
+        p.tactics.unshift(tac);
+        saveState();
+        renderArsenal();
+        showToast('Nueva táctica desbloqueada.');
+      } catch (e) {
+        showToast('No se pudo generar la táctica.');
+      }
+    }
+
+    function setConflictTab(tab) {
+      state.activeConflictTab = tab;
+      saveState();
+      renderConflictos();
+    }
+
+    function renderConflictos() {
+      const p = getActiveProfile();
+      const activeList = p.conflicts.filter(c => c.status === 'activos');
+      const resolvedList = p.conflicts.filter(c => c.status === 'resueltos');
+
+      document.getElementById('count-conf-activos').textContent = activeList.length;
+      document.getElementById('count-conf-resueltos').textContent = resolvedList.length;
+
+      const btnA = document.getElementById('btn-conf-activos');
+      const btnR = document.getElementById('btn-conf-resueltos');
+      btnA.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.activeConflictTab === 'activos' ? 'accent-bg' : 't-muted'}`;
+      btnR.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.activeConflictTab === 'resueltos' ? 'accent-bg' : 't-muted'}`;
+
+      const list = state.activeConflictTab === 'activos' ? activeList : resolvedList;
+      const box = document.getElementById('conflicts-container');
+      if (!list.length) {
+        box.innerHTML = `<div class="t-card border t-border rounded-2xl p-6 text-center text-xs t-muted">No hay alertas en esta sección.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(c => `
+        <div class="t-card border t-border rounded-2xl p-4 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold t-text">${escapeHtml(c.title)}</div>
+            <p class="text-xs t-muted leading-relaxed">${escapeHtml(c.desc)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleConflictStatus('${c.id}')" class="px-2.5 py-1 rounded-lg accent-soft-bg accent-text text-[11px] font-semibold">
+              ${c.status === 'activos' ? 'Resolver' : 'Reabrir'}
+            </button>
+            <button onclick="deleteConflict('${c.id}')" class="p-1 text-xs t-muted hover:text-red-500">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function createConflict(event) {
+      event.preventDefault();
+      const p = getActiveProfile();
+      p.conflicts.unshift({
+        id: 'cf_' + Date.now(),
+        title: document.getElementById('nc-title').value.trim(),
+        desc: document.getElementById('nc-desc').value.trim(),
+        status: 'activos',
+        date: new Date().toLocaleDateString()
+      });
+      autoRecalculateBalance(p);
+      event.target.reset();
+      saveState();
+      closeAllModals();
+      renderAll();
+      showToast('Alerta registrada.');
+    }
+
+    function toggleConflictStatus(id) {
+      const p = getActiveProfile();
+      const item = p.conflicts.find(c => c.id === id);
+      if (!item) return;
+      item.status = item.status === 'activos' ? 'resueltos' : 'activos';
+      autoRecalculateBalance(p);
+      saveState();
+      renderAll();
+    }
+
+    function deleteConflict(id) {
+      const p = getActiveProfile();
+      p.conflicts = p.conflicts.filter(c => c.id !== id);
+      autoRecalculateBalance(p);
+      saveState();
+      renderAll();
+    }
+
+    function renderBitacora() {
+      const p = getActiveProfile();
+      const out = document.getElementById('portable-summary-output');
+      if (!out) return;
+      out.value = p.portableSummary || buildLocalSummaryText(p);
+    }
+
+    function buildLocalSummaryText(p) {
+      const rank = RANKS[p.relation] || RANKS.amistad;
+      return `Resumen de seguimiento: ${p.name} (${p.gender})
+Rango: ${rank.rankName} (${rank.relLabel}) | Nivel de balance: ${p.balance}%
+Radar: Reciprocidad ${p.radar.Reciprocidad}/10, Apertura ${p.radar.Apertura}/10, Límites ${p.radar.Limites}/10, Ego/Reac. ${p.radar.Reactividad}/10, Inversión ${p.radar.Inversion}/10
+Patrones aprendidos: ${(p.learned || []).join(' | ') || 'Ninguno aún'}
+Tácticas activas: ${(p.tactics || []).map(t => t.title).join(', ') || 'Ninguna aún'}
+Gustos conocidos: ${(p.tastes || []).join(', ') || 'Por registrar'}
+Estilo de voz: ${p.voiceStyle || 'Natural y directo'}`;
+    }
+
+    async function generatePortableSummary() {
+      const p = getActiveProfile();
+      const btn = document.getElementById('btn-gen-summary');
+      if (btn) btn.disabled = true;
+      try {
+        const prompt = `Genera un resumen portable compacto (sin paja) del expediente de ${p.name} con base en:\n${buildLocalSummaryText(p)}`;
+        const aiSummary = await callGeminiAPI(prompt, buildSystemPrompt(p));
+        p.portableSummary = aiSummary || buildLocalSummaryText(p);
+        saveState();
+        renderBitacora();
+        showToast('Resumen actualizado.');
+      } catch (e) {
+        p.portableSummary = buildLocalSummaryText(p);
+        renderBitacora();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function copyPortableSummary() {
+      const out = document.getElementById('portable-summary-output');
+      if (!out) return;
+      out.select();
+      document.execCommand('copy');
+      showToast('Resumen copiado al portapapeles.');
+    }
+
+    // =========================================================================
+    // 9. REGALOS, NOTIFICACIONES DE RANGO, IDIOMA Y MI ESPACIO
+    // =========================================================================
+    function openGiftsModal() {
+      const p = getActiveProfile();
+      const rank = RANKS[p.relation] || RANKS.amistad;
+      document.getElementById('gifts-person-name').textContent = p.name;
+      document.getElementById('gifts-calibration-note').textContent = `Calibrado para ${rank.relLabel} (${rank.rankName}) · Balance ${p.balance}%`;
+      renderGiftsTastes();
+      openModal('modal-gifts');
+    }
+
+    function renderGiftsTastes() {
+      const p = getActiveProfile();
+      const list = document.getElementById('gifts-tastes-list');
+      if (!list) return;
+      list.innerHTML = (p.tastes || []).length
+        ? p.tastes.map((tag, idx) => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full t-elevated border t-border text-[11px] t-text">
+              ${escapeHtml(tag)}
+              <button onclick="removeTasteTag(${idx})" class="t-muted hover:text-red-500">&times;</button>
+            </span>
+          `).join('')
+        : `<span class="text-[11px] t-muted">Sin gustos registrados aún.</span>`;
+    }
+
+    function addTasteTag(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-taste-input');
+      const val = input.value.trim();
+      if (!val) return;
+      const p = getActiveProfile();
+      p.tastes = p.tastes || [];
+      p.tastes.push(val);
+      input.value = '';
+      saveState();
+      renderGiftsTastes();
+    }
+
+    function removeTasteTag(idx) {
+      getActiveProfile().tastes.splice(idx, 1);
+      saveState();
+      renderGiftsTastes();
+    }
+
+    async function generateGiftIdea(category) {
+      const p = getActiveProfile();
+      const rank = RANKS[p.relation] || RANKS.amistad;
+      const box = document.getElementById('gifts-result-box');
+      box.innerHTML = `<span class="t-muted">Generando ideas de ${category} calibradas para ${escapeHtml(p.name)}...</span>`;
+
+      const fallback = p.balance < 55
+        ? `**Filtro de inversión (${p.balance}%):** Como el balance aún es moderado, evita gestos exagerados.\n\n**Idea (${category}):** Algo sutil y ligero conectado con ${(p.tastes || [])[0] || 'una charla reciente'} que muestre atención sin presionar.`
+        : `**Idea calibrada de ${category} para ${p.name} (${rank.rankName}):**\n\n1. Cruza ${(p.tastes || [])[0] || 'un gusto cotidiano'} con un momento relajado sin formalidades.\n2. Entrégalo de forma natural, sin esperar una reacción dramática.`;
+
+      try {
+        const prompt = `Propón 2 ideas concretas y nada genéricas de "${category}" para ${p.name} (${rank.relLabel}, balance ${p.balance}%). Gustos conocidos: ${(p.tastes || []).join(', ') || 'pocos datos'}. Cuida la calibración de inversión.`;
+        const reply = await callGeminiAPI(prompt, buildSystemPrompt(p));
+        box.innerHTML = formatMarkdownSimple(reply || fallback);
+      } catch (e) {
+        box.innerHTML = formatMarkdownSimple(fallback);
+      }
+    }
+
+    function renderNotificationBadge() {
+      const badge = document.getElementById('notif-badge');
+      if (!badge) return;
+      const pending = state.profiles.filter(p => p.pendingUpgrade);
+      if (pending.length > 0) {
+        badge.textContent = pending.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openNotificationsModal() {
+      const list = document.getElementById('notifications-list');
+      const pending = state.profiles.filter(p => p.pendingUpgrade);
+      if (!pending.length) {
+        list.innerHTML = `<p class="text-xs t-muted text-center py-4">No tienes avisos de ascenso de rango pendientes.</p>`;
+      } else {
+        list.innerHTML = pending.map(p => {
+          const fromR = RANKS[p.pendingUpgrade.from];
+          const toR = RANKS[p.pendingUpgrade.to];
+          return `
+            <div class="p-3.5 rounded-xl t-input border t-border space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  ${renderAvatarHtml(p, 'w-8 h-8', 'text-xs')}
+                  <span class="text-xs font-bold t-text">${escapeHtml(p.name)}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  ${renderRankBadge(fromR.key, 'w-5 h-5')}
+                  <span class="text-xs t-muted">→</span>
+                  ${renderRankBadge(toR.key, 'w-5 h-5')}
+                </div>
+              </div>
+              <p class="text-xs t-muted leading-relaxed">${escapeHtml(p.pendingUpgrade.reason)}</p>
+              <div class="flex items-center gap-2">
+                <button onclick="resolveUpgrade('${p.id}', true)" class="flex-1 py-1.5 rounded-lg accent-bg text-xs font-semibold">Elevar a ${toR.rankName}</button>
+                <button onclick="resolveUpgrade('${p.id}', false)" class="flex-1 py-1.5 rounded-lg t-elevated border t-border text-xs t-text">Conservar ${fromR.rankName}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      openModal('modal-notifications');
+    }
+
+    function resolveUpgrade(profileId, accept) {
+      const p = state.profiles.find(x => x.id === profileId);
+      if (!p || !p.pendingUpgrade) return;
+      if (accept) {
+        p.relation = p.pendingUpgrade.to;
+        const r = RANKS[p.relation];
+        showToast(`${p.name} ascendió a ${r.rankName} (${r.relLabel}).`);
+      } else {
+        showToast(`Se conservó el rango actual de ${p.name}.`);
+      }
+      p.pendingUpgrade = null;
+      saveState();
+      renderAll();
+      openNotificationsModal();
+    }
+
+    function openLanguageModal() {
+      document.getElementById('lang-select').value = state.settings.lang || 'es';
+      updateRegisterButtons();
+      openModal('modal-language');
+    }
+
+    function updateRegisterButtons() {
+      const isFormal = state.settings.register === 'formal';
+      const bF = document.getElementById('reg-btn-formal');
+      const bI = document.getElementById('reg-btn-informal');
+      const desc = document.getElementById('register-desc');
+      if (bF && bI) {
+        bF.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition ${isFormal ? 'accent-bg' : 't-input t-border t-text'}`;
+        bI.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition ${!isFormal ? 'accent-bg' : 't-input t-border t-text'}`;
+      }
+      if (desc) {
+        desc.textContent = isFormal
+          ? 'Tono sobrio y estructurado, sin modismos coloquiales.'
+          : 'Tono natural, directo y cercano, respetando tu forma real de hablar.';
+      }
+    }
+
+    function setLanguage(lang) {
+      state.settings.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function setRegister(reg) {
+      state.settings.register = reg;
+      saveState();
+      updateRegisterButtons();
+      applyTranslations();
+    }
+
+    function openAppearanceModal() {
+      applyTheme();
+      openModal('modal-appearance');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settings-api-key').value = state.settings.apiKey || '';
+      updateStorageStatusUI();
+      openModal('modal-settings');
+    }
+
+    function saveSettings() {
+      state.settings.apiKey = document.getElementById('settings-api-key').value.trim();
+      saveState();
+      closeAllModals();
+      showToast('Configuración guardada localmente.');
+    }
+
+    // =========================================================================
+    // 10. MI ESPACIO (PERFIL PERSONAL + BITÁCORA PERSONAL)
+    // =========================================================================
+    function renderMiEspacio() {
+      const tabP = document.getElementById('me-tab-perfil');
+      const tabB = document.getElementById('me-tab-bitacora');
+      const secP = document.getElementById('me-section-perfil');
+      const secB = document.getElementById('me-section-bitacora');
+
+      const isPerfil = state.activeMeTab === 'perfil';
+      tabP.className = `py-2 px-3 rounded-xl text-xs font-semibold transition ${isPerfil ? 'accent-bg' : 't-muted t-hover'}`;
+      tabB.className = `py-2 px-3 rounded-xl text-xs font-semibold transition ${!isPerfil ? 'accent-bg' : 't-muted t-hover'}`;
+      secP.classList.toggle('hidden', !isPerfil);
+      secB.classList.toggle('hidden', isPerfil);
+
+      const avgBal = Math.round(state.profiles.reduce((s, p) => s + p.balance, 0) / Math.max(1, state.profiles.length));
+      document.getElementById('me-avg-balance').textContent = `${avgBal}%`;
+
+      const counts = {};
+      state.profiles.forEach(p => { counts[p.relation] = (counts[p.relation] || 0) + 1; });
+      document.getElementById('me-rank-distribution').innerHTML = Object.keys(RANKS).map(k => {
+        const r = RANKS[k];
+        const c = counts[k] || 0;
+        return `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl t-input border t-border text-xs ${c ? 't-text' : 't-muted opacity-50'}">
+            ${renderRankBadge(k, 'w-4 h-4')}
+            <span>${r.rankName}: <strong>${c}</strong></span>
+          </div>
+        `;
+      }).join('');
+
+      const keys = ['Reciprocidad', 'Apertura', 'Limites', 'Reactividad', 'Inversion'];
+      const avgVals = keys.map(k => {
+        const sum = state.profiles.reduce((acc, p) => acc + (p.radar?.[k] ?? 5), 0);
+        return Number((sum / Math.max(1, state.profiles.length)).toFixed(1));
+      });
+      renderRadarSVG('me-radar-svg', ['Reciprocidad', 'Apertura', 'Límites', 'Calma', 'Inversión'], avgVals);
+
+      const totalTactics = state.profiles.reduce((s, p) => s + (p.tactics?.length || 0), 0);
+      const activeConflicts = state.profiles.reduce((s, p) => s + (p.conflicts?.filter(c => c.status === 'activos').length || 0), 0);
+
+      document.getElementById('me-strengths-list').innerHTML = `
+        <li class="p-2 rounded-xl t-input border t-border">• Balance promedio sólido de <strong>${avgBal}%</strong> en ${state.profiles.length} expediente(s).</li>
+        <li class="p-2 rounded-xl t-input border t-border">• Has consolidado <strong>${totalTactics}</strong> táctica(s) en tu arsenal.</li>
+      `;
+      document.getElementById('me-patterns-list').innerHTML = `
+        <li class="p-2 rounded-xl t-input border t-border">• Tienes <strong>${activeConflicts}</strong> alerta(s) activa(s) por resolver con firmeza.</li>
+        <li class="p-2 rounded-xl t-input border t-border">• Recuerda practicar cara a cara para mantener coherencia fuera del chat.</li>
+      `;
+
+      const latestBox = document.getElementById('me-latest-review-box');
+      if (state.personal.reviews.length > 0) {
+        const latest = state.personal.reviews[0];
+        latestBox.classList.remove('hidden');
+        document.getElementById('me-latest-review-date').textContent = latest.date;
+        document.getElementById('me-latest-review-text').innerHTML = formatMarkdownSimple(latest.text);
+      } else {
+        latestBox.classList.add('hidden');
+      }
+
+      document.getElementById('personal-notes-list').innerHTML = state.personal.notes.length
+        ? state.personal.notes.map((n, i) => `
+            <div class="p-2.5 rounded-xl t-input border t-border flex items-start justify-between gap-2 text-xs">
+              <div><span class="text-[10px] accent-text font-semibold mr-1.5">${escapeHtml(n.date)}</span>${escapeHtml(n.text)}</div>
+              <button onclick="deletePersonalNote(${i})" class="t-muted hover:text-red-500">&times;</button>
+            </div>
+          `).join('')
+        : `<p class="text-xs t-muted">Aún no hay notas personales.</p>`;
+
+      document.getElementById('personal-reviews-history').innerHTML = state.personal.reviews.length
+        ? state.personal.reviews.map(r => `
+            <div class="p-3 rounded-xl t-input border t-border space-y-1 text-xs">
+              <div class="text-[10px] accent-text font-semibold">${escapeHtml(r.date)}</div>
+              <div class="t-text leading-relaxed">${formatMarkdownSimple(r.text)}</div>
+            </div>
+          `).join('')
+        : `<p class="text-xs t-muted">Aún no has ejecutado un Corte de Caja Personal.</p>`;
+    }
+
+    function addPersonalNote(event) {
+      event.preventDefault();
+      const input = document.getElementById('personal-note-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.personal.notes.unshift({ id: 'pn_' + Date.now(), date: new Date().toLocaleDateString(), text });
+      input.value = '';
+      saveState();
+      renderMiEspacio();
+    }
+
+    function deletePersonalNote(idx) {
+      state.personal.notes.splice(idx, 1);
+      saveState();
+      renderMiEspacio();
+    }
+
+    async function runPersonalCorteDeCaja() {
+      const btn = document.getElementById('btn-personal-corte');
+      if (btn) btn.disabled = true;
+      showToast('Generando corte de caja personal...');
+      const snapshot = state.profiles.map(p => `${p.name} (${p.relation}): balance ${p.balance}%, conflictos activos ${p.conflicts.filter(c=>c.status==='activos').length}`).join('; ');
+      const fallback = `**Corte de Caja Personal:**\n\n• **Aciertos:** Mantienes seguimiento consciente sobre tus vínculos (${snapshot}).\n• **Foco actual:** Sostén tus límites en persona sin sobreexplicar y evita invertir más de lo que recibes.`;
+
+      try {
+        const reply = await callGeminiAPI(`Haz un corte de caja personal crudo y constructivo (aciertos, patrones a corregir y enfoque de mantenimiento) basado en todos mis expedientes: ${snapshot}`, 'Eres Fulcro, mentor realista de comunicación.');
+        state.personal.reviews.unshift({ date: new Date().toLocaleDateString(), text: reply || fallback });
+        saveState();
+        renderMiEspacio();
+        showToast('Corte de caja guardado.');
+      } catch (e) {
+        state.personal.reviews.unshift({ date: new Date().toLocaleDateString(), text: fallback });
+        saveState();
+        renderMiEspacio();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function exportFullJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fulcro-respaldo-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON exportado.');
+    }
+
+    function importFullJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.profiles || !Array.isArray(parsed.profiles)) throw new Error('Formato inválido');
+          state = { ...getDefaultState(), ...parsed };
+          saveState();
+          applyTheme();
+          renderAll();
+          showToast('Respaldo importado con éxito.');
+        } catch (err) {
+          showToast('El archivo JSON no es válido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (state.settings.theme.followSystem) applyTheme();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      renderAll();
+      updateStorageStatusUI();
+    });
+  </script>
+
+  <!-- CLOUD ACCOUNT & GOOGLE SIGN-IN MODULE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'fulcro-app';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = JSON.parse(__firebase_config);
+      }
+    } catch (e) {
+      firebaseConfig = null;
+    }
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let unsubscribeDoc = null;
+    let lastLocalWriteId = '';
+    let isSyncing = false;
+
+    function notifyUI() {
+      if (typeof window.updateStorageStatusUI === 'function') {
+        window.updateStorageStatusUI();
+      }
+    }
+
+    function getUserStateDoc(uid) {
+      return doc(db, 'artifacts', appId, 'users', uid, 'fulcro_state', 'main');
+    }
+
+    function attachUserListener(user) {
+      if (unsubscribeDoc) {
+        unsubscribeDoc();
+        unsubscribeDoc = null;
+      }
+      if (!user || !db) return;
+
+      const ref = getUserStateDoc(user.uid);
+      unsubscribeDoc = onSnapshot(
+        ref,
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.writeId && data.writeId === lastLocalWriteId) {
+              return; // Ignore our own echo
+            }
+            if (data && data.payload) {
+              try {
+                const parsed = JSON.parse(data.payload);
+                if (typeof window.applyCloudState === 'function') {
+                  window.applyCloudState(parsed);
+                }
+              } catch (err) {
+                console.error('Error parseando estado de la nube:', err);
+              }
+            }
+          } else if (typeof window.getFulcroState === 'function') {
+            // First time for this account: seed current state to cloud
+            window.FulcroCloud.save(window.getFulcroState());
+          }
+          notifyUI();
+        },
+        (error) => {
+          console.error('Error en sincronización en tiempo real:', error);
+          notifyUI();
+        }
+      );
+    }
+
+    window.FulcroCloud = {
+      getStatus() {
+        const isGoogle = !!(currentUser && !currentUser.isAnonymous && (currentUser.providerData || []).some(p => p.providerId === 'google.com'));
+        return {
+          connected: !!currentUser && !!db,
+          isGoogle,
+          displayName: currentUser?.displayName || '',
+          email: currentUser?.email || '',
+          photoURL: currentUser?.photoURL || '',
+          uid: currentUser?.uid || '',
+          syncing: isSyncing
+        };
+      },
+
+      async save(stateObj) {
+        if (!currentUser || !db) return;
+        try {
+          isSyncing = true;
+          notifyUI();
+          const writeId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+          lastLocalWriteId = writeId;
+          // Serialize full state cleanly to avoid nested-array constraints
+          const payload = JSON.stringify(stateObj);
+          await setDoc(getUserStateDoc(currentUser.uid), {
+            payload,
+            writeId,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.error('Error guardando en la nube:', err);
+        } finally {
+          isSyncing = false;
+          notifyUI();
+        }
+      },
+
+      async signInWithGoogle() {
+        if (!auth) {
+          if (typeof window.showToast === 'function') {
+            window.showToast('Para vincular Google fuera de esta vista previa, añade tu configuración de proyecto en el código.');
+          }
+          return;
+        }
+        try {
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(auth, provider);
+          if (typeof window.showToast === 'function') {
+            window.showToast('Cuenta de Google vinculada. Progreso sincronizado.');
+          }
+        } catch (err) {
+          const code = err?.code || '';
+          if (typeof window.showToast === 'function') {
+            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/unauthorized-domain') {
+              window.showToast('Tu sesión en la nube ya está activa aquí. El botón de Google funcionará al publicar tu dominio.');
+            } else if (code !== 'auth/popup-closed-by-user') {
+              window.showToast('No se pudo completar el acceso con Google.');
+            }
+          }
+        }
+      },
+
+      async signOutGoogle() {
+        if (!auth) return;
+        try {
+          if (unsubscribeDoc) { unsubscribeDoc(); unsubscribeDoc = null; }
+          await signOut(auth);
+          await signInAnonymously(auth);
+          if (typeof window.showToast === 'function') {
+            window.showToast('Sesión de Google cerrada.');
+          }
+        } catch (err) {
+          console.error('Error al cerrar sesión:', err);
+        }
+      }
+    };
+
+    async function initCloud() {
+      if (!firebaseConfig) {
+        notifyUI();
+        return;
+      }
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST before any database operations
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            attachUserListener(user);
+          } else if (unsubscribeDoc) {
+            unsubscribeDoc();
+            unsubscribeDoc = null;
+          }
+          notifyUI();
+        });
+      } catch (err) {
+        console.error('Error inicializando nube:', err);
+        notifyUI();
+      }
+    }
+
+    initCloud();
+  </script>
+</body>
+</html>
