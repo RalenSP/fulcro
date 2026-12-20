@@ -1204,7 +1204,7 @@
     function getDefaultState() {
       return {
         activeSpace: 'expedientes',
-        activeProfileId: 'p_alex',
+        activeProfileId: '',
         activeTab: 'chat',
         activeMeTab: 'perfil',
         activeConflictTab: 'activos',
@@ -1220,118 +1220,16 @@
           }
         },
         personal: {
-          notes: [
-            { id: 'pn1', date: 'Hoy', text: 'Puse un límite claro sin justificarme de más y mantuve la calma.' }
-          ],
+          notes: [],
           reviews: []
         },
-        profiles: [
-          {
-            id: 'p_alex',
-            name: 'Alex',
-            gender: 'Mujer',
-            relation: 'amistad',
-            avatar: '',
-            balance: 68,
-            pendingUpgrade: {
-              from: 'amistad',
-              to: 'ligue',
-              reason: 'El nivel de balance (68%) y la química reciente sugieren que ya puedes elevar este vínculo de Amistad (Hierro) a Ligue (Oro), o conservarlo como está.'
-            },
-            radar: {
-              Reciprocidad: 7,
-              Apertura: 7,
-              Limites: 6,
-              Reactividad: 6,
-              Inversion: 7
-            },
-            learned: [
-              'Responde mejor cuando no sobreexplicas ni llenas los silencios.',
-              'Muestra más iniciativa cuando le das espacio tras una salida.'
-            ],
-            voiceStyle: 'Mensajes cortos, tono relajado, humor ligero y directo sin parecer forzado.',
-            tastes: ['Café de especialidad', 'Cine indie', 'Caminatas nocturnas'],
-            tactics: [
-              {
-                id: 't1',
-                icon: '⚡',
-                title: 'La Ausencia Crea Valor',
-                why: 'Tu disponibilidad inmediata le quitaba espacio para tomar la iniciativa.',
-                how: 'Iguala su ritmo de respuesta sin reclamar ni dar explicaciones.',
-                when: 'Siempre que notes que tú cargas con todo el peso de la conversación.'
-              },
-              {
-                id: 't2',
-                icon: '🛡️',
-                title: 'Límite sin Justificación',
-                why: 'Explicar de más abría la puerta a negociaciones incómodas.',
-                how: 'Di "hoy no puedo, nos vemos luego" con calma y sin excusas largas.',
-                when: 'Ante planes de último minuto o cambios repentinos.'
-              }
-            ],
-            conflicts: [
-              {
-                id: 'c1',
-                title: 'Desbalance al proponer planes',
-                desc: 'Las últimas tres salidas las propusiste tú; toca observar si toma la iniciativa.',
-                status: 'activos',
-                date: 'Reciente'
-              }
-            ],
-            messages: [
-              {
-                role: 'ai',
-                text: 'Expediente de **Alex** activo (Rango Hierro · Balance 68%).\n\nCuéntame qué pasó o pega un mensaje. Antes de darte una dirección, te preguntaré qué contestarías por instinto.'
-              }
-            ],
-            portableSummary: ''
-          },
-          {
-            id: 'p_mama',
-            name: 'Mamá',
-            gender: 'Mujer',
-            relation: 'familiar',
-            avatar: '',
-            balance: 76,
-            pendingUpgrade: null,
-            radar: {
-              Reciprocidad: 8,
-              Apertura: 7,
-              Limites: 6,
-              Reactividad: 7,
-              Inversion: 9
-            },
-            learned: [
-              'Suele dar consejos desde la preocupación; poner límites con calidez evita discusiones.',
-              'Valora mucho los detalles prácticos y las llamadas breves sin prisa.'
-            ],
-            voiceStyle: 'Cálido, respetuoso pero firme cuando toca defender mis decisiones.',
-            tastes: ['Plantas de interior', 'Té de manzanilla', 'Música clásica'],
-            tactics: [
-              {
-                id: 'tm1',
-                icon: '🌿',
-                title: 'Calidez con Frontera Clara',
-                why: 'Responder a la defensiva escalaba el conflicto innecesariamente.',
-                how: 'Agradece la intención primero y luego declara tu decisión en una frase corta.',
-                when: 'Cuando opine sobre decisiones personales importantes.'
-              }
-            ],
-            conflicts: [],
-            messages: [
-              {
-                role: 'ai',
-                text: 'Expediente familiar de **Mamá** activo (Rango Elemental · Balance 76%).\n\nAquí cuidamos tanto el vínculo como tus límites personales. ¿Qué situación quieres revisar hoy?'
-              }
-            ],
-            portableSummary: ''
-          }
-        ]
+        profiles: []
       };
     }
 
     let state = getDefaultState();
     window.getFulcroState = () => state;
+    const API_KEY_STORAGE = 'fulcro_gemini_api_key_v1';
     let attachedImageBase64 = null;
     let newProfileAvatarBase64 = '';
     let isAILoading = false;
@@ -1339,6 +1237,36 @@
     let localFileName = '';
     let fileWriteQueue = Promise.resolve();
     let cloudSaveTimer = null;
+
+    function readSavedApiKey() {
+      try {
+        return (window.sessionStorage?.getItem(API_KEY_STORAGE) || window.localStorage?.getItem(API_KEY_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function writeSavedApiKey(key) {
+      const clean = (key || '').trim();
+      try {
+        if (clean) {
+          window.localStorage?.setItem(API_KEY_STORAGE, clean);
+          window.sessionStorage?.setItem(API_KEY_STORAGE, clean);
+        } else {
+          window.localStorage?.removeItem(API_KEY_STORAGE);
+          window.sessionStorage?.removeItem(API_KEY_STORAGE);
+        }
+      } catch (e) {
+        // Ignorar si el navegador bloquea almacenamiento
+      }
+    }
+
+    function hydrateApiKeyFromDevice() {
+      const savedKey = readSavedApiKey();
+      if (savedKey && !state.settings.apiKey) {
+        state.settings.apiKey = savedKey;
+      }
+    }
 
     function isFileSystemAccessSupported() {
       return typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
@@ -1376,7 +1304,7 @@
 
     // Called by Cloud module when remote account state loads or updates
     window.applyCloudState = function(remoteState) {
-      if (!remoteState || !Array.isArray(remoteState.profiles) || remoteState.profiles.length === 0) return;
+      if (!remoteState || !Array.isArray(remoteState.profiles)) return;
       const def = getDefaultState();
       state = {
         ...def,
@@ -1394,9 +1322,9 @@
           ...(remoteState.personal || {})
         }
       };
-      if (!state.profiles.some(p => p.id === state.activeProfileId)) {
-        state.activeProfileId = state.profiles[0].id;
-      }
+      state.activeProfileId = state.profiles.some(p => p.id === state.activeProfileId)
+        ? state.activeProfileId
+        : (state.profiles[0]?.id || '');
       applyTheme();
       renderAll();
       updateStorageStatusUI();
@@ -1536,7 +1464,7 @@
     }
 
     function getActiveProfile() {
-      return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+      return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0] || null;
     }
 
     // =========================================================================
@@ -1624,10 +1552,14 @@
       if (state.activeSpace === 'expedientes') {
         viewExp.classList.remove('hidden');
         viewMe.classList.add('hidden');
-        if (btnGifts) btnGifts.classList.remove('hidden');
-        renderBalanceBar();
-        renderExpedienteTabs();
-        renderActiveTabContent();
+        const hasProfile = !!getActiveProfile();
+        if (btnGifts) btnGifts.classList.toggle('hidden', !hasProfile);
+        renderEmptyExpedientesState(!hasProfile);
+        if (hasProfile) {
+          renderBalanceBar();
+          renderExpedienteTabs();
+          renderActiveTabContent();
+        }
       } else {
         viewExp.classList.add('hidden');
         viewMe.classList.remove('hidden');
@@ -1639,19 +1571,67 @@
     function renderSpaceSwitcher() {
       const btnExp = document.getElementById('space-btn-expedientes');
       const btnMe = document.getElementById('space-btn-miespacio');
-      if (!btnExp || !btnMe) return;
-      if (state.activeSpace === 'expedientes') {
-        btnExp.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 accent-bg';
-        btnMe.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 t-muted t-hover';
-      } else {
-        btnExp.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 t-muted t-hover';
-        btnMe.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 accent-bg';
+      const isExp = state.activeSpace === 'expedientes';
+
+      if (btnExp) {
+        btnExp.className = `py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 ${isExp ? 'accent-bg' : 't-muted t-hover'}`;
       }
+      if (btnMe) {
+        btnMe.className = `py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 ${!isExp ? 'accent-bg' : 't-muted t-hover'}`;
+      }
+    }
+
+    function renderEmptyExpedientesState(isEmpty) {
+      const topStrip = document.querySelector('#view-expedientes > div:first-child');
+      const emptyBoxId = 'expedientes-empty-state';
+      let emptyBox = document.getElementById(emptyBoxId);
+
+      if (!isEmpty) {
+        if (topStrip) topStrip.classList.remove('hidden');
+        if (emptyBox) emptyBox.classList.add('hidden');
+        return;
+      }
+
+      if (topStrip) topStrip.classList.add('hidden');
+      ['chat', 'perfil', 'arsenal', 'conflictos', 'bitacora'].forEach(id => {
+        const sec = document.getElementById(`tab-${id}`);
+        if (sec) sec.classList.add('hidden');
+      });
+
+      if (!emptyBox) {
+        emptyBox = document.createElement('section');
+        emptyBox.id = emptyBoxId;
+        emptyBox.className = 'flex-1 flex items-center justify-center py-12 fade-in';
+        document.getElementById('view-expedientes').appendChild(emptyBox);
+      }
+
+      emptyBox.classList.remove('hidden');
+      emptyBox.innerHTML = `
+        <div class="w-full max-w-md t-card border t-border rounded-2xl p-6 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl accent-soft-bg accent-text mx-auto flex items-center justify-center text-xl font-bold">+</div>
+          <div class="space-y-1">
+            <h2 class="text-base font-bold t-text">Sin expedientes registrados</h2>
+            <p class="text-xs t-muted leading-relaxed">Tu espacio está limpio. Crea tu primer expediente para iniciar análisis, radar, arsenal o simulador en persona.</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <button onclick="openNewProfileModal()" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition">
+              + Crear expediente
+            </button>
+            <button onclick="openExistingLocalFile()" class="px-4 py-2 rounded-xl t-elevated border t-border text-xs t-text t-hover transition">
+              Abrir archivo .json
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     function renderSidebarProfiles() {
       const list = document.getElementById('sidebar-profiles-list');
       if (!list) return;
+      if (!state.profiles.length) {
+        list.innerHTML = `<div class="p-3 rounded-xl t-input border t-border text-[11px] t-muted text-center">Aún no tienes expedientes.</div>`;
+        return;
+      }
       list.innerHTML = state.profiles.map(p => {
         const active = state.activeSpace === 'expedientes' && p.id === state.activeProfileId;
         const rank = RANKS[p.relation] || RANKS.amistad;
@@ -1691,6 +1671,15 @@
       }
 
       const p = getActiveProfile();
+      if (!p) {
+        ctx.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-sm font-bold t-text truncate">Fulcro</div>
+            <div class="text-[11px] t-muted truncate">Sin expedientes activos</div>
+          </div>
+        `;
+        return;
+      }
       const rank = RANKS[p.relation] || RANKS.amistad;
       ctx.innerHTML = `
         <button onclick="triggerEditActiveAvatar()" class="relative group shrink-0" title="Cambiar foto de perfil">
@@ -1887,13 +1876,10 @@
     }
 
     function deleteActiveProfile() {
-      if (state.profiles.length <= 1) {
-        showToast('Debes conservar al menos un expediente.');
-        return;
-      }
       const p = getActiveProfile();
+      if (!p) return;
       state.profiles = state.profiles.filter(x => x.id !== p.id);
-      state.activeProfileId = state.profiles[0].id;
+      state.activeProfileId = state.profiles[0]?.id || '';
       saveState();
       renderAll();
       showToast(`Expediente de ${p.name} eliminado.`);
@@ -2653,9 +2639,10 @@ Estilo de voz: ${p.voiceStyle || 'Natural y directo'}`;
 
     function saveSettings() {
       state.settings.apiKey = document.getElementById('settings-api-key').value.trim();
+      writeSavedApiKey(state.settings.apiKey);
       saveState();
       closeAllModals();
-      showToast('Configuración guardada localmente.');
+      showToast(state.settings.apiKey ? 'API Key guardada para futuras sesiones.' : 'API Key eliminada.');
     }
 
     // =========================================================================
@@ -2671,9 +2658,9 @@ Estilo de voz: ${p.voiceStyle || 'Natural y directo'}`;
       tabP.className = `py-2 px-3 rounded-xl text-xs font-semibold transition ${isPerfil ? 'accent-bg' : 't-muted t-hover'}`;
       tabB.className = `py-2 px-3 rounded-xl text-xs font-semibold transition ${!isPerfil ? 'accent-bg' : 't-muted t-hover'}`;
       secP.classList.toggle('hidden', !isPerfil);
-      secB.classList.toggle('hidden', isPerfil);
-
-      const avgBal = Math.round(state.profiles.reduce((s, p) => s + p.balance, 0) / Math.max(1, state.profiles.length));
+      const avgBal = state.profiles.length
+        ? Math.round(state.profiles.reduce((s, p) => s + p.balance, 0) / state.profiles.length)
+        : 0;
       document.getElementById('me-avg-balance').textContent = `${avgBal}%`;
 
       const counts = {};
@@ -2691,8 +2678,9 @@ Estilo de voz: ${p.voiceStyle || 'Natural y directo'}`;
 
       const keys = ['Reciprocidad', 'Apertura', 'Limites', 'Reactividad', 'Inversion'];
       const avgVals = keys.map(k => {
+        if (!state.profiles.length) return 0;
         const sum = state.profiles.reduce((acc, p) => acc + (p.radar?.[k] ?? 5), 0);
-        return Number((sum / Math.max(1, state.profiles.length)).toFixed(1));
+        return Number((sum / state.profiles.length).toFixed(1));
       });
       renderRadarSVG('me-radar-svg', ['Reciprocidad', 'Apertura', 'Límites', 'Calma', 'Inversión'], avgVals);
 
@@ -2817,9 +2805,13 @@ Estilo de voz: ${p.voiceStyle || 'Natural y directo'}`;
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      hydrateApiKeyFromDevice();
       applyTheme();
       renderAll();
       updateStorageStatusUI();
+      if (!localFileHandle && state.settings.apiKey) {
+        showToast('API Key lista. Recuerda abrir tu fulcro-historial.json desde el candado.');
+      }
     });
   </script>
 
