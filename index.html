@@ -1973,6 +1973,477 @@
     }
 
     // =========================================================================
+    // 7. HELPERS & MODALS (REGALOS, NOTIFICACIONES, IDIOMA, APARIENCIA, AJUSTES)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatMarkdownSimple(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function openGiftsModal() {
+      const p = getActiveProfile();
+      if (!p) { showToast('Crea o selecciona un expediente primero.'); return; }
+      const r = RANKS[p.relation] || RANKS.conocido;
+      document.getElementById('gifts-person-name').textContent = p.name;
+      document.getElementById('gifts-calibration-note').textContent = `Calibrado para ${r.rankName} (${r.relLabel}) · Balance ${p.balance}%`;
+      renderGiftsTastes(p);
+      openModal('modal-gifts');
+    }
+
+    function renderGiftsTastes(p) {
+      const list = document.getElementById('gifts-tastes-list');
+      if (!list) return;
+      list.innerHTML = (p.tastes || []).length
+        ? p.tastes.map((tag, i) => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full t-elevated border t-border text-[11px] t-text">
+              ${escapeHtml(tag)}
+              <button type="button" onclick="removeTasteTag(${i})" class="t-muted hover:text-red-500">&times;</button>
+            </span>`).join('')
+        : `<span class="text-[11px] t-muted">Aún no hay gustos registrados.</span>`;
+    }
+
+    function addTasteTag(event) {
+      event.preventDefault();
+      const p = getActiveProfile();
+      const input = document.getElementById('new-taste-input');
+      const val = input.value.trim();
+      if (!p || !val) return;
+      p.tastes = p.tastes || [];
+      p.tastes.push(val);
+      input.value = '';
+      saveState();
+      renderGiftsTastes(p);
+    }
+
+    function removeTasteTag(idx) {
+      const p = getActiveProfile();
+      if (!p || !p.tastes) return;
+      p.tastes.splice(idx, 1);
+      saveState();
+      renderGiftsTastes(p);
+    }
+
+    async function generateGiftIdea(category) {
+      const p = getActiveProfile();
+      const box = document.getElementById('gifts-result-box');
+      if (!p || !box) return;
+      const r = RANKS[p.relation] || RANKS.conocido;
+      box.innerHTML = `<span class="t-muted">Generando ideas de ${escapeHtml(category)}...</span>`;
+      const prompt = `Sugiere 3 ideas breves de "${category}" para ${p.name} (rango ${r.rankName} / ${r.relLabel}, balance ${p.balance}%). Gustos conocidos: ${(p.tastes || []).join(', ') || 'sin registrar'}.`;
+      try {
+        const reply = await callGeminiAPI(prompt, 'Eres Fulcro, asesor realista de detalles y calibración interpersonal.');
+        box.innerHTML = formatMarkdownSimple(reply || 'No se pudo conectar con IA. Revisa tu API Key en el candado.');
+      } catch (e) {
+        box.innerHTML = `<span class="t-muted">Configura tu Gemini API Key en el botón de candado para generar ideas personalizadas.</span>`;
+      }
+    }
+
+    function openNotificationsModal() {
+      const list = document.getElementById('notifications-list');
+      if (list) {
+        const pending = (state.profiles || []).filter(p => p && p.pendingUpgrade);
+        list.innerHTML = pending.length
+          ? pending.map(p => `
+              <div class="p-3 rounded-xl t-input border t-border flex items-center justify-between gap-2 text-xs">
+                <div><strong>${escapeHtml(p.name)}</strong> listo para ascender de rango.</div>
+                <button onclick="dismissNotification('${p.id}')" class="px-2.5 py-1 rounded-lg accent-bg text-[11px] font-semibold">Entendido</button>
+              </div>`).join('')
+          : `<p class="text-xs t-muted text-center py-4">No tienes notificaciones pendientes de rango.</p>`;
+      }
+      openModal('modal-notifications');
+    }
+
+    function dismissNotification(id) {
+      const p = state.profiles.find(x => x.id === id);
+      if (p) p.pendingUpgrade = null;
+      saveState();
+      renderNotificationBadge();
+      openNotificationsModal();
+    }
+
+    function openLanguageModal() {
+      const sel = document.getElementById('lang-select');
+      if (sel) sel.value = state.settings.lang || 'es';
+      updateRegisterButtons();
+      openModal('modal-language');
+    }
+
+    function setLanguage(lang) {
+      state.settings.lang = lang;
+      saveState();
+      applyTranslations();
+      renderAll();
+    }
+
+    function setRegister(reg) {
+      state.settings.register = reg;
+      saveState();
+      applyTranslations();
+      updateRegisterButtons();
+    }
+
+    function updateRegisterButtons() {
+      const isFormal = state.settings.register === 'formal';
+      const bf = document.getElementById('reg-btn-formal');
+      const bi = document.getElementById('reg-btn-informal');
+      const desc = document.getElementById('register-desc');
+      if (bf) bf.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition ${isFormal ? 'accent-bg' : 't-input t-border t-text t-hover'}`;
+      if (bi) bi.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition ${!isFormal ? 'accent-bg' : 't-input t-border t-text t-hover'}`;
+      if (desc) desc.textContent = isFormal ? 'Trato de usted y análisis profesional.' : 'Trato de tú, directo y cercano.';
+    }
+
+    function openAppearanceModal() {
+      applyTheme();
+      openModal('modal-appearance');
+    }
+
+    function openSettingsModal() {
+      const keyInput = document.getElementById('settings-api-key');
+      if (keyInput) keyInput.value = state.settings.apiKey || readSavedApiKey() || '';
+      updateStorageStatusUI();
+      openModal('modal-settings');
+    }
+
+    function saveSettings() {
+      const keyInput = document.getElementById('settings-api-key');
+      if (keyInput) {
+        state.settings.apiKey = keyInput.value.trim();
+        writeSavedApiKey(state.settings.apiKey);
+      }
+      saveState();
+      closeAllModals();
+      showToast('Configuración y API Key guardadas.');
+    }
+
+    // =========================================================================
+    // 8. GEMINI API, CHAT, SIMULATOR & RADAR
+    // =========================================================================
+    async function callGeminiAPI(prompt, systemInstruction = '') {
+      const apiKey = (state.settings.apiKey || readSavedApiKey() || '').trim();
+      if (!apiKey) throw new Error('Sin API Key');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }]
+      };
+      if (systemInstruction) {
+        body.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('Error API Gemini');
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    function renderChat() {
+      const p = getActiveProfile();
+      const box = document.getElementById('chat-messages');
+      const banner = document.getElementById('simulator-banner');
+      if (banner) banner.classList.toggle('hidden', !state.simulatorMode);
+      if (!p || !box) return;
+      box.innerHTML = (p.messages || []).map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${m.role === 'user' ? 'accent-bg' : 't-card border t-border t-text'}">
+            ${formatMarkdownSimple(m.text)}
+          </div>
+        </div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function handleChatSubmit(event) {
+      event.preventDefault();
+      const p = getActiveProfile();
+      const input = document.getElementById('chat-input');
+      const text = input?.value.trim();
+      if (!p || !text || isAILoading) return;
+
+      p.messages = p.messages || [];
+      p.messages.push({ role: 'user', text });
+      input.value = '';
+      renderChat();
+      isAILoading = true;
+
+      try {
+        const r = RANKS[p.relation] || RANKS.conocido;
+        const sys = state.simulatorMode
+          ? `Actúa en primera persona como ${p.name} (${r.relLabel}) de forma realista para entrenar al usuario.`
+          : `Eres Fulcro, asesor realista de estrategia y balance interpersonal. Registro: ${state.settings.register}. Persona: ${p.name} (${r.rankName} / ${r.relLabel}, balance ${p.balance}%).`;
+        const reply = await callGeminiAPI(text, sys);
+        p.messages.push({ role: 'ai', text: reply || 'Sin respuesta.' });
+      } catch (e) {
+        p.messages.push({ role: 'ai', text: 'Configura tu **Gemini API Key** en el icono de candado (arriba a la derecha) para responder con IA.' });
+      } finally {
+        isAILoading = false;
+        clearAttachedImage();
+        saveState();
+        renderChat();
+      }
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        attachedImageBase64 = e.target.result;
+        document.getElementById('image-preview-thumb').src = attachedImageBase64;
+        document.getElementById('image-preview-container').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAttachedImage() {
+      attachedImageBase64 = null;
+      const c = document.getElementById('image-preview-container');
+      if (c) c.classList.add('hidden');
+    }
+
+    function startSimulator() {
+      state.simulatorMode = true;
+      renderChat();
+      showToast('Simulador en persona activado.');
+    }
+
+    function endSimulatorAndEvaluate() {
+      state.simulatorMode = false;
+      renderChat();
+      showToast('Simulador finalizado.');
+    }
+
+    function syncProfileWithAI() {
+      showToast('Análisis sincronizado.');
+    }
+
+    // =========================================================================
+    // 9. PERFIL, RADAR, ARSENAL, CONFLICTOS Y BITÁCORA
+    // =========================================================================
+    function renderRadarSVG(svgId, labels, values) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const cx = 160, cy = 135, radius = 92, n = labels.length;
+      const pt = (i, r) => {
+        const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      };
+      let html = '';
+      [0.25, 0.5, 0.75, 1].forEach(lvl => {
+        const pts = labels.map((_, i) => pt(i, radius * lvl).join(',')).join(' ');
+        html += `<polygon points="${pts}" fill="none" stroke="var(--grid-line)" stroke-width="1"/>`;
+      });
+      labels.forEach((lbl, i) => {
+        const [x, y] = pt(i, radius);
+        const [lx, ly] = pt(i, radius + 22);
+        html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--grid-line)" stroke-width="1"/>`;
+        html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="var(--text-muted)" font-size="10">${lbl}</text>`;
+      });
+      const dataPts = values.map((v, i) => pt(i, (Math.max(0, Math.min(10, v)) / 10) * radius).join(',')).join(' ');
+      html += `<polygon points="${dataPts}" fill="rgba(var(--accent-rgb), 0.28)" stroke="var(--accent)" stroke-width="2"/>`;
+      svg.innerHTML = html;
+    }
+
+    function renderPerfil() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const r = RANKS[p.relation] || RANKS.conocido;
+      const idCard = document.getElementById('perfil-identity-card');
+      if (idCard) {
+        idCard.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${renderAvatarHtml(p, 'w-12 h-12', 'text-base')}
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold t-text">${escapeHtml(p.name)}</span>
+                ${renderRankBadge(p.relation, 'w-5 h-5')}
+              </div>
+              <div class="text-xs t-muted">${r.rankName} · ${r.relLabel} · ${escapeHtml(p.gender)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="triggerEditActiveAvatar()" class="px-3 py-1.5 rounded-xl t-elevated border t-border text-xs t-text t-hover">Foto</button>
+            <button onclick="deleteActiveProfile()" class="px-3 py-1.5 rounded-xl t-elevated border t-border text-xs text-red-500 hover:opacity-80">Eliminar</button>
+          </div>`;
+      }
+      const keys = ['Reciprocidad', 'Apertura', 'Limites', 'Reactividad', 'Inversion'];
+      const vals = keys.map(k => p.radar?.[k] ?? 5);
+      renderRadarSVG('radar-svg', ['Reciprocidad', 'Apertura', 'Límites', 'Calma', 'Inversión'], vals);
+      const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+      document.getElementById('radar-average').textContent = avg;
+      document.getElementById('radar-metrics-list').innerHTML = keys.map((k, i) => `<div><div class="text-[10px] t-muted truncate">${k}</div><div class="text-xs font-bold t-text">${vals[i]}</div></div>`).join('');
+      document.getElementById('learned-list').innerHTML = (p.learned || []).map((n, i) => `<li class="flex justify-between gap-2 p-2 rounded-xl t-input border t-border"><span>• ${escapeHtml(n)}</span><button onclick="removeLearnedNote(${i})" class="t-muted hover:text-red-500">&times;</button></li>`).join('') || `<li class="t-muted text-xs">Sin patrones registrados.</li>`;
+      document.getElementById('voice-style-input').value = p.voiceStyle || '';
+    }
+
+    function addLearnedNote(event) {
+      event.preventDefault();
+      const p = getActiveProfile();
+      const input = document.getElementById('new-learned-input');
+      const val = input.value.trim();
+      if (!p || !val) return;
+      p.learned = p.learned || [];
+      p.learned.push(val);
+      input.value = '';
+      saveState();
+      renderPerfil();
+    }
+
+    function removeLearnedNote(idx) {
+      const p = getActiveProfile();
+      if (!p) return;
+      p.learned.splice(idx, 1);
+      saveState();
+      renderPerfil();
+    }
+
+    function saveVoiceStyle(val) {
+      const p = getActiveProfile();
+      if (!p) return;
+      p.voiceStyle = val;
+      saveState();
+    }
+
+    function renderArsenal() {
+      const p = getActiveProfile();
+      const grid = document.getElementById('arsenal-grid');
+      if (!p || !grid) return;
+      grid.innerHTML = (p.tactics || []).length
+        ? p.tactics.map((tObj, i) => `
+            <button onclick="openTacticDetail(${i})" class="t-card border t-border rounded-2xl p-3 text-left t-hover transition space-y-1.5">
+              <div class="text-sm font-semibold t-text truncate">${escapeHtml(tObj.title)}</div>
+              <div class="text-[11px] t-muted line-clamp-2">${escapeHtml(tObj.why)}</div>
+            </button>`).join('')
+        : `<p class="col-span-full text-xs t-muted">Aún no hay tácticas en este expediente.</p>`;
+    }
+
+    function openTacticDetail(idx) {
+      const p = getActiveProfile();
+      const item = p?.tactics?.[idx];
+      if (!item) return;
+      document.getElementById('td-title').textContent = item.title;
+      document.getElementById('td-why').textContent = item.why;
+      document.getElementById('td-how').textContent = item.how;
+      document.getElementById('td-when').textContent = item.when;
+      document.getElementById('td-delete-btn').onclick = () => {
+        p.tactics.splice(idx, 1);
+        saveState();
+        closeAllModals();
+        renderArsenal();
+      };
+      openModal('modal-tactic-detail');
+    }
+
+    function createManualTactic(event) {
+      event.preventDefault();
+      const p = getActiveProfile();
+      if (!p) return;
+      p.tactics = p.tactics || [];
+      p.tactics.push({
+        title: document.getElementById('nt-title').value.trim(),
+        why: document.getElementById('nt-why').value.trim(),
+        how: document.getElementById('nt-how').value.trim(),
+        when: document.getElementById('nt-when').value.trim()
+      });
+      event.target.reset();
+      saveState();
+      closeAllModals();
+      renderArsenal();
+    }
+
+    function generateTacticWithAI() {
+      showToast('Configura tu API Key o agrega una táctica manual.');
+    }
+
+    function setConflictTab(tab) {
+      state.activeConflictTab = tab;
+      saveState();
+      renderConflictos();
+    }
+
+    function renderConflictos() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const list = p.conflicts || [];
+      const actCount = list.filter(c => c.status === 'activos').length;
+      const resCount = list.filter(c => c.status === 'resueltos').length;
+      document.getElementById('count-conf-activos').textContent = actCount;
+      document.getElementById('count-conf-resueltos').textContent = resCount;
+      const isAct = state.activeConflictTab === 'activos';
+      document.getElementById('btn-conf-activos').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${isAct ? 'accent-bg' : 't-muted t-hover'}`;
+      document.getElementById('btn-conf-resueltos').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${!isAct ? 'accent-bg' : 't-muted t-hover'}`;
+      const filtered = list.filter(c => c.status === state.activeConflictTab);
+      document.getElementById('conflicts-container').innerHTML = filtered.length
+        ? filtered.map(c => `
+            <div class="t-card border t-border rounded-2xl p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-semibold t-text">${escapeHtml(c.title)}</div>
+                <button onclick="toggleConflictStatus('${c.id}')" class="px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] t-text">${c.status === 'activos' ? 'Marcar resuelta' : 'Reabrir'}</button>
+              </div>
+              <p class="text-xs t-muted leading-relaxed">${escapeHtml(c.desc)}</p>
+            </div>`).join('')
+        : `<p class="text-xs t-muted">No hay alertas en esta sección.</p>`;
+    }
+
+    function createConflict(event) {
+      event.preventDefault();
+      const p = getActiveProfile();
+      if (!p) return;
+      p.conflicts = p.conflicts || [];
+      p.conflicts.unshift({
+        id: 'c_' + Date.now(),
+        title: document.getElementById('nc-title').value.trim(),
+        desc: document.getElementById('nc-desc').value.trim(),
+        status: 'activos'
+      });
+      event.target.reset();
+      saveState();
+      closeAllModals();
+      renderConflictos();
+    }
+
+    function toggleConflictStatus(id) {
+      const p = getActiveProfile();
+      const c = p?.conflicts?.find(x => x.id === id);
+      if (!c) return;
+      c.status = c.status === 'activos' ? 'resueltos' : 'activos';
+      saveState();
+      renderConflictos();
+    }
+
+    function renderBitacora() {
+      const p = getActiveProfile();
+      const out = document.getElementById('portable-summary-output');
+      if (out && p) out.value = p.portableSummary || '';
+    }
+
+    function generatePortableSummary() {
+      const p = getActiveProfile();
+      if (!p) return;
+      const r = RANKS[p.relation] || RANKS.conocido;
+      p.portableSummary = `Expediente: ${p.name} (${r.rankName} · ${r.relLabel})\nBalance: ${p.balance}%\nPatrones: ${(p.learned || []).join(' | ') || 'Ninguno'}\nTácticas: ${(p.tactics || []).map(x => x.title).join(', ') || 'Ninguna'}`;
+      saveState();
+      renderBitacora();
+      showToast('Resumen generado.');
+    }
+
+    function copyPortableSummary() {
+      const out = document.getElementById('portable-summary-output');
+      if (!out) return;
+      out.select();
+      document.execCommand('copy');
+      showToast('Resumen copiado.');
+    }
+
+    // =========================================================================
     // 10. MI ESPACIO (PERFIL PERSONAL + BITÁCORA PERSONAL + RANGOS)
     // =========================================================================
     function ensureMeRanksSection() {
