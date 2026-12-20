@@ -357,7 +357,7 @@
             <div id="radar-metrics-list" class="grid grid-cols-5 gap-1 text-center pt-2 border-t t-border"></div>
           </div>
 
-          <!-- Learned Patterns + Voice Style -->
+          <!-- Learned Patterns + Automatic Voice Style -->
           <div class="space-y-4">
             <div class="t-card border t-border rounded-2xl p-4 space-y-3">
               <h2 class="text-sm font-semibold t-text" data-i18n="learned_title">Lo que hemos aprendido</h2>
@@ -369,8 +369,15 @@
             </div>
 
             <div class="t-card border t-border rounded-2xl p-4 space-y-2">
-              <h2 class="text-sm font-semibold t-text" data-i18n="voice_title">Mi estilo de voz con esta persona</h2>
-              <textarea id="voice-style-input" rows="3" oninput="saveVoiceStyle(this.value)" class="w-full t-input border t-border rounded-xl p-3 text-xs t-text focus-accent" placeholder="Ej: Mensajes cortos, humor ligero, sin formalidades..."></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-semibold t-text" data-i18n="voice_title">Mi estilo de voz con esta persona</h2>
+                <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full t-elevated border t-border t-muted shrink-0" title="Detectado y actualizado automáticamente por Fulcro IA">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                  <span data-i18n="auto_calc">Automático</span>
+                </span>
+              </div>
+              <textarea id="voice-style-input" rows="3" readonly class="w-full t-input border t-border rounded-xl p-3 text-xs t-text focus:outline-none cursor-default" placeholder="Se rellena automáticamente con IA al analizar tus chats, capturas de pantalla, respuestas por instinto en el simulador y el contexto del expediente..."></textarea>
+              <p class="text-[10px] t-muted">Solo Fulcro IA edita este perfil de voz según tu escritura real y tus borradores en cada herramienta.</p>
             </div>
           </div>
         </div>
@@ -427,10 +434,11 @@
 
     <!-- ==================== VIEW B: MI ESPACIO (FUERA DE EXPEDIENTES) ==================== -->
     <main id="view-miespacio" class="hidden flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4 fade-in">
-      <!-- Segmented 2 Tabs: Mi Perfil / Mi Bitácora -->
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl t-card border t-border max-w-sm">
+      <!-- Segmented 3 Tabs: Mi Perfil / Mi Bitácora / Rangos -->
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl t-card border t-border max-w-md">
         <button id="me-tab-perfil" onclick="setMeTab('perfil')" class="py-2 px-3 rounded-xl text-xs font-semibold transition" data-i18n="me_profile">Mi Perfil</button>
         <button id="me-tab-bitacora" onclick="setMeTab('bitacora')" class="py-2 px-3 rounded-xl text-xs font-semibold transition" data-i18n="me_log">Mi Bitácora</button>
+        <button id="me-tab-rangos" onclick="setMeTab('rangos')" class="py-2 px-3 rounded-xl text-xs font-semibold transition">Rangos</button>
       </div>
 
       <!-- MI PERFIL -->
@@ -439,7 +447,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="t-card border t-border rounded-2xl p-4">
             <div class="text-[11px] t-muted" data-i18n="global_balance">Balance global promedio</div>
-            <div id="me-avg-balance" class="text-2xl font-bold accent-text mt-1">65%</div>
+            <div id="me-avg-balance" class="text-2xl font-bold accent-text mt-1">0%</div>
           </div>
           <div class="t-card border t-border rounded-2xl p-4 sm:col-span-2">
             <div class="text-[11px] t-muted mb-2" data-i18n="rank_dist">Distribución de vínculos por rango</div>
@@ -528,13 +536,16 @@
           <input type="file" id="fallback-import-json" accept=".json" class="hidden" onchange="importFullJSON(event)" />
         </div>
       </section>
+
+      <!-- RANGOS -->
+      <section id="me-section-rangos" class="hidden space-y-4"></section>
     </main>
   </div>
 
   <!-- ==================== MODALS ==================== -->
   <div id="modal-backdrop" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeAllModals()">
 
-    <!-- MODAL 1: REGALOS (Compacto, siempre disponible por expediente) -->
+    <!-- MODAL 1: REGALOS -->
     <div id="modal-gifts" class="hidden w-full max-w-lg t-card border t-border rounded-2xl p-5 space-y-4 fade-in max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -546,7 +557,6 @@
         <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
       </div>
 
-      <!-- Known tastes tags -->
       <div class="space-y-2">
         <div class="text-xs font-semibold t-text" data-i18n="known_tastes">Gustos y referencias registradas</div>
         <div id="gifts-tastes-list" class="flex flex-wrap gap-1.5"></div>
@@ -556,7 +566,6 @@
         </form>
       </div>
 
-      <!-- Category buttons -->
       <div class="grid grid-cols-3 gap-2">
         <button onclick="generateGiftIdea('Obsequios')" class="py-2 px-2 rounded-xl accent-soft-bg accent-text text-xs font-semibold hover:opacity-90 transition" data-i18n="cat_gifts">Obsequios</button>
         <button onclick="generateGiftIdea('Dedicatorias')" class="py-2 px-2 rounded-xl accent-soft-bg accent-text text-xs font-semibold hover:opacity-90 transition" data-i18n="cat_notes">Dedicatorias</button>
@@ -577,7 +586,7 @@
       <div id="notifications-list" class="space-y-3"></div>
     </div>
 
-    <!-- MODAL 3: IDIOMA Y REGISTRO (FORMAL / INFORMAL) -->
+    <!-- MODAL 3: IDIOMA Y REGISTRO -->
     <div id="modal-language" class="hidden w-full max-w-sm t-card border t-border rounded-2xl p-5 space-y-4 fade-in">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold t-text" data-i18n="lang_modal_title">Idioma y Registro</h3>
@@ -607,7 +616,7 @@
       </div>
     </div>
 
-    <!-- MODAL 4: APARIENCIA Y TEMA (15 colores en 5 gamas + Tono de sistema / personalizado + Contraste automático) -->
+    <!-- MODAL 4: APARIENCIA Y TEMA -->
     <div id="modal-appearance" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-5 fade-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -617,7 +626,6 @@
         <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
       </div>
 
-      <!-- 15 Colors in 5 rows of 3 -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold t-text" data-i18n="main_color">Color principal</span>
@@ -633,7 +641,6 @@
         </div>
       </div>
 
-      <!-- Tono de sistema + Tono personalizado -->
       <div class="space-y-3 pt-2 border-t t-border">
         <div class="flex items-center justify-between">
           <div>
@@ -664,14 +671,13 @@
       </div>
     </div>
 
-    <!-- MODAL 5: NUEVO EXPEDIENTE (Foto de perfil + Género + Tipo de relación -> Rango automático) -->
+    <!-- MODAL 5: NUEVO EXPEDIENTE -->
     <div id="modal-new-profile" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold t-text" data-i18n="new_file_title">Nuevo Expediente</h3>
         <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
       </div>
       <form onsubmit="createProfile(event)" class="space-y-3">
-        <!-- Avatar Picker -->
         <div class="flex items-center gap-3.5 p-3 rounded-xl t-input border t-border">
           <div id="np-avatar-preview" class="w-14 h-14 rounded-full accent-soft-bg accent-text flex items-center justify-center text-lg font-bold overflow-hidden shrink-0 border t-border">
             ?
@@ -704,15 +710,15 @@
           <div>
             <label class="block text-xs t-muted mb-1" data-i18n="rel_type">Tipo de relación</label>
             <select id="np-relation" required class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent">
-            <option value="conocido">Conocid@</option>
-            <option value="amistad">Amistad</option>
-            <option value="ligue">Ligue</option>
-            <option value="pareja">Pareja</option>
-            <option value="familiar">Familiar</option>
-          </select>
+              <option value="conocido">Conocid@</option>
+              <option value="amistad">Amistad</option>
+              <option value="ligue">Ligue</option>
+              <option value="pareja">Pareja</option>
+              <option value="familiar">Familiar</option>
+            </select>
+          </div>
         </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl t-elevated border t-border text-xs t-text" data-i18n="cancel">Cancelar</button>
           <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold" data-i18n="create">Crear</button>
         </div>
@@ -792,7 +798,6 @@
         <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
       </div>
 
-      <!-- Google Account & Cloud Sync Section -->
       <div class="p-3.5 rounded-xl t-input border t-border space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="text-xs font-semibold t-text">Cuenta y sincronización en la nube</div>
@@ -822,7 +827,6 @@
         </div>
       </div>
 
-      <!-- Optional Physical Device Backup Section -->
       <div class="p-3.5 rounded-xl t-input border t-border space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="text-xs font-semibold t-text">Copia local en tu dispositivo (.json)</div>
@@ -1089,7 +1093,6 @@
       const accentHex = theme.accent || '#0000FF';
       const accentRgb = hexToRgb(accentHex);
 
-      // Contrast checks: anti-invisibility outline when accent matches surface
       const accentVsBg = contrastRatio(accentRgb, surf.bgRgb);
       const accentVsWhite = contrastRatio(accentRgb, { r: 255, g: 255, b: 255 });
       const accentVsBlack = contrastRatio(accentRgb, { r: 17, g: 24, b: 39 });
@@ -1274,7 +1277,7 @@
     }
 
     // =========================================================================
-    // 4. STATE MANAGEMENT & DEFAULT SEED DATA (IN-MEMORY + CLOUD + OPTIONAL FILE)
+    // 4. STATE MANAGEMENT & PERSISTENCE
     // =========================================================================
     function getDefaultState() {
       return {
@@ -1363,21 +1366,17 @@
     }
 
     function saveState() {
-      // 1. Sync automatically to Cloud Account (debounced for smooth typing)
       if (window.FulcroCloud) {
         clearTimeout(cloudSaveTimer);
         cloudSaveTimer = setTimeout(() => {
           window.FulcroCloud.save(state);
         }, 350);
       }
-
-      // 2. Also write directly to optional linked physical file on device
       if (localFileHandle) {
         writeToLinkedFile();
       }
     }
 
-    // Called by Cloud module when remote account state loads or updates
     window.applyCloudState = function(remoteState) {
       if (!remoteState || !Array.isArray(remoteState.profiles)) return;
       const def = getDefaultState();
@@ -1469,6 +1468,7 @@
             theme: { ...getDefaultState().settings.theme, ...(parsed.settings?.theme || {}) }
           }
         };
+        if (state.settings.apiKey) writeSavedApiKey(state.settings.apiKey);
         saveState();
         applyTheme();
         renderAll();
@@ -1787,6 +1787,7 @@
 
     function renderBalanceBar() {
       const p = getActiveProfile();
+      if (!p) return;
       const fill = document.getElementById('balance-bar-fill');
       const text = document.getElementById('balance-value-text');
       if (fill) fill.style.width = `${p.balance}%`;
@@ -1915,6 +1916,7 @@
       if (!file) return;
       try {
         const p = getActiveProfile();
+        if (!p) return;
         p.avatar = await compressImageFile(file, 220, 0.8);
         saveState();
         renderAll();
@@ -1922,14 +1924,6 @@
       } catch (e) {
         showToast('No se pudo cargar la foto.');
       }
-    }
-
-    function removeActiveAvatar() {
-      const p = getActiveProfile();
-      p.avatar = '';
-      saveState();
-      renderAll();
-      showToast('Foto eliminada.');
     }
 
     function createProfile(event) {
@@ -2047,10 +2041,12 @@
       const box = document.getElementById('gifts-result-box');
       if (!p || !box) return;
       const r = RANKS[p.relation] || RANKS.conocido;
-      box.innerHTML = `<span class="t-muted">Generando ideas de ${escapeHtml(category)}...</span>`;
-      const prompt = `Sugiere 3 ideas breves de "${category}" para ${p.name} (rango ${r.rankName} / ${r.relLabel}, balance ${p.balance}%). Gustos conocidos: ${(p.tastes || []).join(', ') || 'sin registrar'}.`;
+      box.innerHTML = `<span class="t-muted">Calibrando ideas de ${escapeHtml(category)} con el Cerebro de Fulcro...</span>`;
+      const prompt = `Sugiere 3 ideas concretas y calibradas de "${category}" para ${p.name} (rango ${r.rankName} / ${r.relLabel}, balance ${p.balance}%).
+Gustos conocidos: ${(p.tastes || []).join(', ') || 'sin registrar'}.
+Regla de calibración: evita sobreinvertir si el balance es menor a 65% o si es Cobre/Hierro; prioriza detalles con significado real (Carnegie) sin caer en validación ansiosa (Greene/Cialdini).`;
       try {
-        const reply = await callGeminiAPI(prompt, 'Eres Fulcro, asesor realista de detalles y calibración interpersonal.');
+        const reply = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'gifts'));
         box.innerHTML = formatMarkdownSimple(reply || 'No se pudo conectar con IA. Revisa tu API Key en el candado.');
       } catch (e) {
         box.innerHTML = `<span class="t-muted">Configura tu Gemini API Key en el botón de candado para generar ideas personalizadas.</span>`;
@@ -2062,14 +2058,37 @@
       if (list) {
         const pending = (state.profiles || []).filter(p => p && p.pendingUpgrade);
         list.innerHTML = pending.length
-          ? pending.map(p => `
-              <div class="p-3 rounded-xl t-input border t-border flex items-center justify-between gap-2 text-xs">
-                <div><strong>${escapeHtml(p.name)}</strong> listo para ascender de rango.</div>
-                <button onclick="dismissNotification('${p.id}')" class="px-2.5 py-1 rounded-lg accent-bg text-[11px] font-semibold">Entendido</button>
-              </div>`).join('')
+          ? pending.map(p => {
+              const targetRank = RANKS[p.pendingUpgrade];
+              return `
+                <div class="p-3 rounded-xl t-input border t-border space-y-2.5 text-xs">
+                  <div class="flex items-center gap-2.5">
+                    ${renderRankBadge(p.pendingUpgrade, 'w-8 h-8')}
+                    <div>
+                      <div class="font-semibold t-text">${escapeHtml(p.name)} califica para ${targetRank ? targetRank.rankName + ' (' + targetRank.relLabel + ')' : 'nuevo rango'}</div>
+                      <div class="text-[11px] t-muted">Balance actual: ${p.balance}%</div>
+                    </div>
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button onclick="dismissNotification('${p.id}')" class="px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] t-text">Más tarde</button>
+                    <button onclick="acceptRankUpgrade('${p.id}')" class="px-3 py-1 rounded-lg accent-bg text-[11px] font-semibold">Ascender</button>
+                  </div>
+                </div>`;
+            }).join('')
           : `<p class="text-xs t-muted text-center py-4">No tienes notificaciones pendientes de rango.</p>`;
       }
       openModal('modal-notifications');
+    }
+
+    function acceptRankUpgrade(id) {
+      const p = state.profiles.find(x => x.id === id);
+      if (!p || !p.pendingUpgrade) return;
+      p.relation = p.pendingUpgrade;
+      p.pendingUpgrade = null;
+      saveState();
+      renderAll();
+      openRankRevealModal(p);
+      showToast(`${p.name} ascendió de rango.`);
     }
 
     function dismissNotification(id) {
@@ -2135,18 +2154,123 @@
     }
 
     // =========================================================================
-    // 8. GEMINI API, CHAT, SIMULATOR & RADAR
+    // 8. CEREBRO DE FULCRO (MANUAL BUENO + MANUAL MALO) + GEMINI API
     // =========================================================================
-    async function callGeminiAPI(prompt, systemInstruction = '') {
+    const FULCRO_BRAIN_CORE = `Eres FULCRO, un asesor realista, sereno y quirúrgico de estrategia y balance interpersonal.
+
+MARCO BIBLIOGRÁFICO OBLIGATORIO (CRUCE DE AMBOS MANUALES):
+1. Base sana ("Manual Bueno"):
+   - Comunicación No Violenta (Marshall Rosenberg): distinguir hechos observables de interpretaciones, expresar necesidades y peticiones claras sin culpa ni súplica.
+   - Empatía Táctica y Negociación (Chris Voss): etiquetado emocional ("parece que..."), espejo, preguntas calibradas ("¿cómo...?", "¿qué...?") para obtener verdad sin confrontación estéril.
+   - Teoría del Apego (Amir Levine): detectar ciclos ansioso-evitativo y regular la urgencia antes de actuar.
+   - Límites Claros (Nedra Glover Tawwab): sostener límites breves, firmes y sin sobreexplicaciones.
+   - Influencia Genuina (Dale Carnegie): interés real, lectura del punto de vista ajeno y validación honesta sin adulación.
+
+2. Lectura realista y defensa ("Manual Malo"):
+   - Dinámicas de Poder y Estatus (Robert Greene): leer intenciones detrás de las palabras, cuidar la escasez/presencia, nunca sobreinvertir cuando hay asimetría ni regalar validación por ansiedad.
+   - Psicología de la Persuasión (Robert Cialdini): identificar reciprocidad, escasez, prueba social y compromiso/coherencia tanto para protegerte como para calibrar tu inversión.
+   - Detección de Manipulación: identificar breadcrumbing, señales mixtas, ley del hielo, triangulación, culpa inducida y pruebas de marco.
+
+REGLAS ANTI-EXTREMOS (INQUEBRANTABLES):
+- PROHIBIDO lo ingenuo o complaciente: jamás aconsejes rogar atención, dar sermones largos, sobreexplicar tus emociones ni ceder límites para "quedar bien".
+- PROHIBIDO lo tóxico o abusivo: el "Manual Malo" se usa exclusivamente para LEER EL TABLERO y DEFENDER TU VALOR, nunca para humillar, mentir, vengar ni fabricar ansiedad ajena.
+- Equilibrio Fulcro: firmeza tranquila + claridad emocional + reciprocidad medible.`;
+
+    function buildFulcroSystemInstruction(p, mode = 'chat') {
+      const langMap = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français', it: 'Italiano', de: 'Deutsch' };
+      const langName = langMap[state.settings.lang] || 'Español';
+      const registerDesc = state.settings.register === 'formal'
+        ? 'Lenguaje FORMAL (trato de usted, tono sobrio y profesional).'
+        : 'Lenguaje INFORMAL (trato de tú, directo, natural y cercano).';
+
+      if (!p) {
+        return `${FULCRO_BRAIN_CORE}\nIdioma: ${langName}. ${registerDesc}`;
+      }
+
+      const r = RANKS[p.relation] || RANKS.conocido;
+      const radarStr = Object.entries(p.radar || {}).map(([k, v]) => `${k}: ${v}/10`).join(', ');
+      const activeAlerts = (p.conflicts || []).filter(c => c.status === 'activos').map(c => c.title).join('; ') || 'Ninguna';
+      const learnedStr = (p.learned || []).slice(0, 6).join(' | ') || 'Sin patrones registrados aún';
+      const voiceStr = p.voiceStyle ? p.voiceStyle : 'Aún en calibración automática (imita el tono y longitud de los mensajes del usuario).';
+
+      if (mode === 'simulator') {
+        return `Modo SIMULADOR EN PERSONA.
+Actúa estrictamente en primera persona como ${p.name} (${p.gender}, relación: ${r.relLabel} / rango ${r.rankName}).
+Nivel actual de balance del vínculo: ${p.balance}%. Patrones conocidos: ${learnedStr}. Alertas activas: ${activeAlerts}.
+Responde de forma humana, realista y coherente con esa dinámica (ni excesivamente dócil ni caricaturescamente hostil) en 1 a 3 frases cortas para que el usuario practique su temple cara a cara.
+Idioma: ${langName}. No rompas el personaje hasta que te pidan evaluación.`;
+      }
+
+      let modeGuidance = '';
+      if (mode === 'chat') {
+        modeGuidance = `PROTOCOLO DE CHAT:
+- Si el usuario plantea una situación nueva o adjunta una captura pidiendo qué responder y aún NO ha dicho qué contestaría por instinto, haz una lectura breve (máx. 3 líneas) del subtexto y pregúntale primero: "¿Qué responderías tú por instinto?" antes de darle la respuesta final.
+- Si el usuario YA compartió su borrador/instinto o pide análisis directo:
+  1. **Lectura del tablero** (qué hay debajo según manual bueno + manual malo, en 2-3 líneas).
+  2. **Ajuste de tu borrador** (qué sobra o qué te baja estatus).
+  3. **Respuesta sugerida** (imitando el estilo de voz del usuario, natural y lista para enviar).
+- Sé conciso, claro y accionable. Evita rellenos largos.`;
+      } else if (mode === 'voice') {
+        modeGuidance = 'Tu única tarea es perfilar con precisión clínica y natural cómo escribe y habla el usuario con esta persona. Devuelve solo 2 a 3 líneas limpias, sin encabezados ni listas.';
+      } else if (mode === 'sync' || mode === 'tactic') {
+        modeGuidance = 'Devuelve EXCLUSIVAMENTE JSON válido sin bloques markdown ni texto adicional.';
+      }
+
+      return `${FULCRO_BRAIN_CORE}
+
+CONFIGURACIÓN DE RESPUESTA:
+- Idioma: ${langName}.
+- Registro: ${registerDesc}
+
+EXPEDIENTE ACTIVO:
+- Persona: ${p.name} (${p.gender})
+- Relación y Rango: ${r.relLabel} · Rango ${r.rankName}
+- Nivel de balance actual: ${p.balance}%
+- Radar: ${radarStr}
+- Patrones observados: ${learnedStr}
+- Alertas activas: ${activeAlerts}
+- Estilo de voz del usuario con esta persona: ${voiceStr}
+
+${modeGuidance}`;
+    }
+
+    async function callGeminiAPI(prompt, systemInstruction = '', options = {}) {
       const apiKey = (state.settings.apiKey || readSavedApiKey() || '').trim();
       if (!apiKey) throw new Error('Sin API Key');
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const body = {
-        contents: [{ role: 'user', parts: [{ text: prompt }] }]
-      };
+
+      const contents = [];
+      if (Array.isArray(options.history) && options.history.length) {
+        options.history.forEach(m => {
+          if (!m || !m.text) return;
+          contents.push({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          });
+        });
+      }
+
+      const userParts = [{ text: prompt }];
+      if (options.imageBase64 && options.imageBase64.includes(',')) {
+        const [meta, b64] = options.imageBase64.split(',');
+        const mimeMatch = meta.match(/data:(.*?);base64/);
+        userParts.push({
+          inlineData: {
+            mimeType: mimeMatch ? mimeMatch[1] : 'image/jpeg',
+            data: b64
+          }
+        });
+      }
+      contents.push({ role: 'user', parts: userParts });
+
+      const body = { contents };
       if (systemInstruction) {
         body.systemInstruction = { parts: [{ text: systemInstruction }] };
       }
+      if (options.responseMimeType) {
+        body.generationConfig = { responseMimeType: options.responseMimeType };
+      }
+
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2166,9 +2290,20 @@
       box.innerHTML = (p.messages || []).map(m => `
         <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
           <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${m.role === 'user' ? 'accent-bg' : 't-card border t-border t-text'}">
+            ${m.hasImage ? `<div class="text-[10px] opacity-80 mb-1">📎 Captura adjunta</div>` : ''}
             ${formatMarkdownSimple(m.text)}
           </div>
         </div>`).join('');
+      if (isAILoading) {
+        box.innerHTML += `
+          <div class="flex justify-start">
+            <div class="px-3.5 py-2.5 rounded-2xl t-card border t-border flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
+              <span class="w-1.5 h-1.5 rounded-full accent-bg typing-dot"></span>
+            </div>
+          </div>`;
+      }
       box.scrollTop = box.scrollHeight;
     }
 
@@ -2176,27 +2311,34 @@
       event.preventDefault();
       const p = getActiveProfile();
       const input = document.getElementById('chat-input');
-      const text = input?.value.trim();
-      if (!p || !text || isAILoading) return;
+      const text = input?.value.trim() || '';
+      const imgToSend = attachedImageBase64;
+      if (!p || (!text && !imgToSend) || isAILoading) return;
+
+      const userPrompt = text || 'Analiza esta captura de pantalla y dime qué subtexto ves antes de proponer respuesta.';
+      const recentHistory = (p.messages || []).slice(-10);
 
       p.messages = p.messages || [];
-      p.messages.push({ role: 'user', text });
+      p.messages.push({ role: 'user', text: userPrompt, hasImage: !!imgToSend });
       input.value = '';
-      renderChat();
+      clearAttachedImage();
       isAILoading = true;
+      renderChat();
 
       try {
-        const r = RANKS[p.relation] || RANKS.conocido;
-        const sys = state.simulatorMode
-          ? `Actúa en primera persona como ${p.name} (${r.relLabel}) de forma realista para entrenar al usuario.`
-          : `Eres Fulcro, asesor realista de estrategia y balance interpersonal. Registro: ${state.settings.register}. Persona: ${p.name} (${r.rankName} / ${r.relLabel}, balance ${p.balance}%).`;
-        const reply = await callGeminiAPI(text, sys);
+        const sys = buildFulcroSystemInstruction(p, state.simulatorMode ? 'simulator' : 'chat');
+        const reply = await callGeminiAPI(userPrompt, sys, {
+          history: recentHistory,
+          imageBase64: imgToSend
+        });
         p.messages.push({ role: 'ai', text: reply || 'Sin respuesta.' });
+        if (!state.simulatorMode) {
+          maybeAutoRefreshVoiceStyle(p, !!imgToSend);
+        }
       } catch (e) {
         p.messages.push({ role: 'ai', text: 'Configura tu **Gemini API Key** en el icono de candado (arriba a la derecha) para responder con IA.' });
       } finally {
         isAILoading = false;
-        clearAttachedImage();
         saveState();
         renderChat();
       }
@@ -2216,24 +2358,154 @@
 
     function clearAttachedImage() {
       attachedImageBase64 = null;
+      const input = document.getElementById('chat-image-input');
+      if (input) input.value = '';
       const c = document.getElementById('image-preview-container');
       if (c) c.classList.add('hidden');
     }
 
     function startSimulator() {
+      const p = getActiveProfile();
+      if (!p) return;
       state.simulatorMode = true;
+      p.messages = p.messages || [];
+      p.messages.push({
+        role: 'ai',
+        text: `🎭 **Simulador en persona iniciado.** Ahora soy **${p.name}**. Empieza la conversación o describe la escena para responderte en personaje.`
+      });
+      saveState();
       renderChat();
       showToast('Simulador en persona activado.');
     }
 
-    function endSimulatorAndEvaluate() {
+    async function endSimulatorAndEvaluate() {
+      const p = getActiveProfile();
       state.simulatorMode = false;
+      if (!p) { renderChat(); return; }
+      isAILoading = true;
       renderChat();
-      showToast('Simulador finalizado.');
+      try {
+        const recent = (p.messages || []).slice(-12);
+        const evalPrompt = 'Sal del personaje. Evalúa mi desempeño en esta práctica cara a cara usando el marco de Fulcro (Comunicación No Violenta de Rosenberg, empatía táctica de Voss, límites de Tawwab y control de estatus de Greene). Indica: 1) Aciertos, 2) Errores de inversión o reactividad, 3) Una frase mejorada concreta.';
+        const reply = await callGeminiAPI(evalPrompt, buildFulcroSystemInstruction(p, 'evaluation'), { history: recent });
+        p.messages.push({ role: 'ai', text: `**Evaluación del Simulador:**\n\n${reply}` });
+        saveState();
+        inferVoiceStyleWithAI(p, true);
+      } catch (e) {
+        showToast('Simulador finalizado (configura tu API Key para recibir evaluación IA).');
+      } finally {
+        isAILoading = false;
+        renderChat();
+      }
     }
 
-    function syncProfileWithAI() {
-      showToast('Análisis sincronizado.');
+    function maybeAutoRefreshVoiceStyle(p, hadImage = false) {
+      if (!p) return;
+      const userMsgsCount = (p.messages || []).filter(m => m.role === 'user').length;
+      if (hadImage || userMsgsCount === 2 || (userMsgsCount > 2 && userMsgsCount % 3 === 0)) {
+        inferVoiceStyleWithAI(p, true);
+      }
+    }
+
+    async function inferVoiceStyleWithAI(p, silent = true) {
+      if (!p) return;
+      const apiKey = (state.settings.apiKey || readSavedApiKey() || '').trim();
+      if (!apiKey) return;
+      try {
+        const userSamples = (p.messages || [])
+          .filter(m => m.role === 'user')
+          .slice(-12)
+          .map(m => `- ${m.hasImage ? '[Con captura] ' : ''}${m.text}`)
+          .join('\n');
+        if (!userSamples) return;
+
+        const extraContext = [
+          `Patrones: ${(p.learned || []).join(' | ') || 'Ninguno'}`,
+          `Gustos registrados: ${(p.tastes || []).join(', ') || 'Ninguno'}`,
+          `Alertas: ${(p.conflicts || []).map(c => c.title).join(', ') || 'Ninguna'}`,
+          `Tácticas: ${(p.tactics || []).map(tObj => tObj.title).join(', ') || 'Ninguna'}`,
+          `Perfil de voz previo: ${p.voiceStyle || 'Sin definir aún'}`
+        ].join('\n');
+
+        const prompt = `Analiza cómo escribe, habla y reacciona por instinto el usuario con ${p.name} usando sus mensajes, capturas, borradores del simulador y el contexto del expediente.
+Redacta en 2 a 3 líneas claras (sin títulos ni viñetas) el perfil textual exacto de su estilo de voz: extensión habitual, nivel de formalidad/modismos, uso de signos o humor, ritmo emocional y tendencia al poner límites o responder bajo presión.
+
+Muestras del usuario:
+${userSamples}
+
+Contexto adicional del expediente:
+${extraContext}`;
+
+        const inferred = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'voice'));
+        const clean = (inferred || '').replace(/\s+/g, ' ').trim();
+        if (clean) {
+          p.voiceStyle = clean;
+          saveState();
+          if (state.activeSpace === 'expedientes' && state.activeTab === 'perfil' && getActiveProfile()?.id === p.id) {
+            renderPerfil();
+          }
+          if (!silent) showToast('Estilo de voz actualizado automáticamente.');
+        }
+      } catch (e) {
+        // Actualización silenciosa en segundo plano
+      }
+    }
+
+    async function syncProfileWithAI() {
+      const p = getActiveProfile();
+      const btn = document.getElementById('btn-sync-ai');
+      if (!p || isAILoading) return;
+      if ((p.messages || []).length < 2) {
+        showToast('Conversa un poco más en el chat antes de sincronizar.');
+        return;
+      }
+      isAILoading = true;
+      if (btn) btn.disabled = true;
+      showToast('Analizando expediente con el Cerebro de Fulcro...');
+      try {
+        const transcript = (p.messages || []).slice(-14).map(m => `${m.role === 'user' ? 'Usuario' : 'Fulcro'}: ${m.text}`).join('\n');
+        const extraTools = `Gustos: ${(p.tastes || []).join(', ') || 'Ninguno'} | Alertas: ${(p.conflicts || []).map(c => c.title).join(', ') || 'Ninguna'} | Tácticas: ${(p.tactics || []).map(x => x.title).join(', ') || 'Ninguna'}`;
+        const prompt = `Analiza este historial y herramientas del expediente de ${p.name} y devuelve EXCLUSIVAMENTE un JSON válido con esta estructura exacta:
+{"balance": 0-100, "radar": {"Reciprocidad": 1-10, "Apertura": 1-10, "Limites": 1-10, "Reactividad": 1-10, "Inversion": 1-10}, "newPattern": "un patrón breve observado o cadena vacía", "voiceStyle": "descripción textual breve en 2 líneas de cómo escribe y habla el usuario con esta persona según sus mensajes, capturas y respuestas por instinto"}
+Contexto de herramientas: ${extraTools}
+Historial:\n${transcript}`;
+        const raw = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'sync'), { responseMimeType: 'application/json' });
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.balance === 'number') {
+          p.balance = Math.max(0, Math.min(100, Math.round(parsed.balance)));
+        }
+        if (parsed.radar) {
+          ['Reciprocidad', 'Apertura', 'Limites', 'Reactividad', 'Inversion'].forEach(k => {
+            if (typeof parsed.radar[k] === 'number') {
+              p.radar[k] = Math.max(1, Math.min(10, Math.round(parsed.radar[k])));
+            }
+          });
+        }
+        if (parsed.newPattern && typeof parsed.newPattern === 'string' && parsed.newPattern.trim()) {
+          p.learned = p.learned || [];
+          if (!p.learned.includes(parsed.newPattern.trim())) {
+            p.learned.unshift(parsed.newPattern.trim());
+          }
+        }
+        if (parsed.voiceStyle && typeof parsed.voiceStyle === 'string' && parsed.voiceStyle.trim()) {
+          p.voiceStyle = parsed.voiceStyle.replace(/\s+/g, ' ').trim();
+        }
+        const curRank = RANKS[p.relation];
+        const userAvg = state.profiles.length
+          ? Math.round(state.profiles.reduce((s, x) => s + x.balance, 0) / state.profiles.length)
+          : p.balance;
+        if (curRank && curRank.next && p.balance >= curRank.reqTargetBalance && userAvg >= curRank.reqUserBalance) {
+          p.pendingUpgrade = curRank.next;
+        }
+        saveState();
+        renderAll();
+        showToast(`Análisis sincronizado: balance ${p.balance}% y estilo de voz actualizado.`);
+      } catch (e) {
+        showToast('No se pudo sincronizar con IA. Revisa tu API Key.');
+      } finally {
+        isAILoading = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
     // =========================================================================
@@ -2316,13 +2588,6 @@
       renderPerfil();
     }
 
-    function saveVoiceStyle(val) {
-      const p = getActiveProfile();
-      if (!p) return;
-      p.voiceStyle = val;
-      saveState();
-    }
-
     function renderArsenal() {
       const p = getActiveProfile();
       const grid = document.getElementById('arsenal-grid');
@@ -2370,8 +2635,39 @@
       renderArsenal();
     }
 
-    function generateTacticWithAI() {
-      showToast('Configura tu API Key o agrega una táctica manual.');
+    async function generateTacticWithAI() {
+      const p = getActiveProfile();
+      const btn = document.getElementById('btn-gen-tactic');
+      if (!p || isAILoading) return;
+      isAILoading = true;
+      if (btn) btn.disabled = true;
+      showToast('Desbloqueando táctica con el Cerebro de Fulcro...');
+      try {
+        const recent = (p.messages || []).slice(-8).map(m => `${m.role}: ${m.text}`).join('\n');
+        const existing = (p.tactics || []).map(x => x.title).join(', ') || 'Ninguna';
+        const prompt = `Crea UNA táctica interpersonal sana y realista (cruzando Rosenberg/Voss/Tawwab/Carnegie con Greene/Cialdini) distinta a [${existing}] para el vínculo con ${p.name}.
+Contexto reciente:\n${recent || 'Sin mensajes recientes.'}
+Devuelve EXCLUSIVAMENTE un JSON con esta forma: {"title": "Nombre breve", "why": "Por qué se desbloqueó", "how": "Cómo aplicarla en una frase o acción", "when": "Cuándo conviene usarla"}`;
+        const raw = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'tactic'), { responseMimeType: 'application/json' });
+        const parsed = JSON.parse(raw);
+        if (parsed.title && parsed.how) {
+          p.tactics = p.tactics || [];
+          p.tactics.unshift({
+            title: parsed.title,
+            why: parsed.why || 'Calibrada para el momento actual del vínculo.',
+            how: parsed.how,
+            when: parsed.when || 'Cuando necesites sostener el equilibrio sin sobreinvertir.'
+          });
+          saveState();
+          renderArsenal();
+          showToast(`Táctica "${parsed.title}" desbloqueada.`);
+        }
+      } catch (e) {
+        showToast('Configura tu API Key o agrega una táctica manual.');
+      } finally {
+        isAILoading = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
     function setConflictTab(tab) {
@@ -2436,14 +2732,27 @@
       if (out && p) out.value = p.portableSummary || '';
     }
 
-    function generatePortableSummary() {
+    async function generatePortableSummary() {
       const p = getActiveProfile();
+      const btn = document.getElementById('btn-gen-summary');
       if (!p) return;
       const r = RANKS[p.relation] || RANKS.conocido;
-      p.portableSummary = `Expediente: ${p.name} (${r.rankName} · ${r.relLabel})\nBalance: ${p.balance}%\nPatrones: ${(p.learned || []).join(' | ') || 'Ninguno'}\nTácticas: ${(p.tactics || []).map(x => x.title).join(', ') || 'Ninguna'}`;
-      saveState();
-      renderBitacora();
-      showToast('Resumen generado.');
+      const fallback = `Expediente: ${p.name} (${r.rankName} · ${r.relLabel})\nBalance: ${p.balance}%\nEstilo de voz: ${p.voiceStyle || 'En calibración'}\nPatrones: ${(p.learned || []).join(' | ') || 'Ninguno'}\nTácticas: ${(p.tactics || []).map(x => x.title).join(', ') || 'Ninguna'}`;
+      if (btn) btn.disabled = true;
+      showToast('Generando resumen portable...');
+      try {
+        const transcript = (p.messages || []).slice(-12).map(m => `${m.role}: ${m.text}`).join('\n');
+        const prompt = `Genera un Resumen Portable compacto y limpio del expediente de ${p.name} (${r.rankName} / ${r.relLabel}, balance ${p.balance}%) incluyendo: estado actual, estilo de voz, patrones clave, alertas y siguiente paso recomendado.\nHistorial:\n${transcript}`;
+        const reply = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'summary'));
+        p.portableSummary = reply || fallback;
+      } catch (e) {
+        p.portableSummary = fallback;
+      } finally {
+        if (btn) btn.disabled = false;
+        saveState();
+        renderBitacora();
+        showToast('Resumen portable listo.');
+      }
     }
 
     function copyPortableSummary() {
@@ -2457,27 +2766,6 @@
     // =========================================================================
     // 10. MI ESPACIO (PERFIL PERSONAL + BITÁCORA PERSONAL + RANGOS)
     // =========================================================================
-    function ensureMeRanksSection() {
-      const viewMe = document.getElementById('view-miespacio');
-      const switcher = viewMe?.querySelector(':scope > div:first-child');
-      if (switcher && !document.getElementById('me-tab-rangos')) {
-        switcher.className = 'grid grid-cols-3 gap-1 p-1 rounded-2xl t-card border t-border max-w-md';
-        const btn = document.createElement('button');
-        btn.id = 'me-tab-rangos';
-        btn.className = 'py-2 px-3 rounded-xl text-xs font-semibold transition';
-        btn.textContent = 'Rangos';
-        btn.onclick = () => setMeTab('rangos');
-        switcher.appendChild(btn);
-      }
-
-      if (viewMe && !document.getElementById('me-section-rangos')) {
-        const sec = document.createElement('section');
-        sec.id = 'me-section-rangos';
-        sec.className = 'hidden space-y-4';
-        viewMe.appendChild(sec);
-      }
-    }
-
     function renderRangosCatalog() {
       const sec = document.getElementById('me-section-rangos');
       if (!sec) return;
@@ -2528,7 +2816,6 @@
     }
 
     function renderMiEspacio() {
-      ensureMeRanksSection();
       const tabP = document.getElementById('me-tab-perfil');
       const tabB = document.getElementById('me-tab-bitacora');
       const tabR = document.getElementById('me-tab-rangos');
@@ -2642,11 +2929,14 @@
       const btn = document.getElementById('btn-personal-corte');
       if (btn) btn.disabled = true;
       showToast('Generando corte de caja personal...');
-      const snapshot = state.profiles.map(p => `${p.name} (${p.relation}): balance ${p.balance}%, conflictos activos ${p.conflicts.filter(c=>c.status==='activos').length}`).join('; ');
+      const snapshot = state.profiles.map(p => `${p.name} (${p.relation}): balance ${p.balance}%, conflictos activos ${(p.conflicts || []).filter(c => c.status === 'activos').length}`).join('; ') || 'Sin expedientes aún';
       const fallback = `**Corte de Caja Personal:**\n\n• **Aciertos:** Mantienes seguimiento consciente sobre tus vínculos (${snapshot}).\n• **Foco actual:** Sostén tus límites en persona sin sobreexplicar y evita invertir más de lo que recibes.`;
 
       try {
-        const reply = await callGeminiAPI(`Haz un corte de caja personal crudo y constructivo (aciertos, patrones a corregir y enfoque de mantenimiento) basado en todos mis expedientes: ${snapshot}`, 'Eres Fulcro, mentor realista de comunicación.');
+        const reply = await callGeminiAPI(
+          `Haz un corte de caja personal honesto, crudo y constructivo (aciertos, patrones a corregir y enfoque de mantenimiento) cruzando el manual sano y el realista/defensivo, basado en todos mis expedientes: ${snapshot}`,
+          buildFulcroSystemInstruction(null, 'personal')
+        );
         state.personal.reviews.unshift({ date: new Date().toLocaleDateString(), text: reply || fallback });
         saveState();
         renderMiEspacio();
@@ -2665,7 +2955,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `fulcro-respaldo-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `fulcro-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Respaldo JSON exportado.');
@@ -2680,6 +2970,7 @@
           const parsed = JSON.parse(e.target.result);
           if (!parsed.profiles || !Array.isArray(parsed.profiles)) throw new Error('Formato inválido');
           state = { ...getDefaultState(), ...parsed };
+          if (state.settings.apiKey) writeSavedApiKey(state.settings.apiKey);
           saveState();
           applyTheme();
           renderAll();
@@ -2772,7 +3063,7 @@
           if (snap.exists()) {
             const data = snap.data();
             if (data && data.writeId && data.writeId === lastLocalWriteId) {
-              return; // Ignore our own echo
+              return;
             }
             if (data && data.payload) {
               try {
@@ -2785,7 +3076,6 @@
               }
             }
           } else if (typeof window.getFulcroState === 'function') {
-            // First time for this account: seed current state to cloud
             window.FulcroCloud.save(window.getFulcroState());
           }
           notifyUI();
@@ -2818,7 +3108,6 @@
           notifyUI();
           const writeId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
           lastLocalWriteId = writeId;
-          // Serialize full state cleanly to avoid nested-array constraints
           const payload = JSON.stringify(stateObj);
           await setDoc(getUserStateDoc(currentUser.uid), {
             payload,
@@ -2883,7 +3172,6 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // RULE 3: Authenticate FIRST before any database operations
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
