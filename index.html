@@ -264,20 +264,33 @@
 
       <!-- Read-Only Nivel de Balance Strip + Segmented 5 Tabs -->
       <div class="space-y-3">
-        <!-- Read-Only Balance Bar -->
-        <div class="t-card border t-border rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold t-text" data-i18n="balance_level">Nivel de balance</span>
-            <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full t-elevated border t-border t-muted" title="Calculado automáticamente por Fulcro para mantener objetividad">
-              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              <span data-i18n="auto_calc">Automático</span>
-            </span>
-          </div>
-          <div class="flex items-center gap-3 flex-1 sm:max-w-xs">
-            <div class="flex-1 h-2.5 t-input rounded-full overflow-hidden border t-border">
-              <div id="balance-bar-fill" class="h-full accent-bar rounded-full transition-all duration-500" style="width: 58%"></div>
+        <!-- Read-Only Balance Bar + Cadencia Orgánica -->
+        <div class="t-card border t-border rounded-2xl px-4 py-3 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold t-text" data-i18n="balance_level">Nivel de balance</span>
+              <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full t-elevated border t-border t-muted" title="Calculado automáticamente por Fulcro para mantener objetividad">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span data-i18n="auto_calc">Automático</span>
+              </span>
             </div>
-            <span id="balance-value-text" class="text-xs font-bold accent-text w-10 text-right">58%</span>
+            <div class="flex items-center gap-3 flex-1 sm:max-w-xs">
+              <div class="flex-1 h-2.5 t-input rounded-full overflow-hidden border t-border">
+                <div id="balance-bar-fill" class="h-full accent-bar rounded-full transition-all duration-500" style="width: 58%"></div>
+              </div>
+              <span id="balance-value-text" class="text-xs font-bold accent-text w-10 text-right">58%</span>
+            </div>
+          </div>
+
+          <!-- Cadencia Orgánica (Anti-Racha) Strip -->
+          <div id="cadence-strip" class="pt-2 border-t t-border flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="cadence-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold t-elevated border t-border t-muted shrink-0">Sin registro</span>
+              <span id="cadence-hint" class="t-muted truncate">Registra tu última interacción para activar el ritmo orgánico.</span>
+            </div>
+            <button onclick="openCadenceModal()" class="px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] font-semibold t-text t-hover transition shrink-0">
+              Registrar interacción
+            </button>
           </div>
         </div>
 
@@ -301,6 +314,10 @@
 
         <!-- Quick Actions -->
         <div class="flex items-center gap-2 overflow-x-auto py-2 no-scrollbar">
+          <button onclick="openCadenceModal()" class="shrink-0 px-3 py-1.5 rounded-xl t-card t-hover border t-border text-xs t-text flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Registrar interacción</span>
+          </button>
           <button onclick="startSimulator()" class="shrink-0 px-3 py-1.5 rounded-xl t-card t-hover border t-border text-xs t-text flex items-center gap-1.5 transition">
             <svg class="w-3.5 h-3.5 accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             <span data-i18n="btn_sim">Simulador en persona</span>
@@ -577,10 +594,10 @@
       </div>
     </div>
 
-    <!-- MODAL 2: NOTIFICACIONES (CAMPANITA DE ASCENSO DE RANGO) -->
+    <!-- MODAL 2: NOTIFICACIONES (ASCENSOS Y RITMO ORGÁNICO) -->
     <div id="modal-notifications" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold t-text" data-i18n="notifications">Notificaciones de Rango</h3>
+        <h3 class="text-base font-semibold t-text" data-i18n="notifications">Notificaciones y Ritmo</h3>
         <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
       </div>
       <div id="notifications-list" class="space-y-3"></div>
@@ -868,12 +885,48 @@
       </button>
     </div>
 
-  </div>
+    <!-- MODAL 11: REGISTRAR INTERACCIÓN (CADENCIA ORGÁNICA / ANTI-RACHA) -->
+    <div id="modal-cadence" class="hidden w-full max-w-md t-card border t-border rounded-2xl p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold t-text">Ritmo Orgánico · <span id="cadence-modal-name" class="accent-text"></span></h3>
+          <p id="cadence-modal-rule" class="text-[11px] t-muted mt-0.5"></p>
+        </div>
+        <button onclick="closeAllModals()" class="t-muted text-xl leading-none">&times;</button>
+      </div>
 
-  <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl t-card border t-border shadow-xl text-xs font-medium t-text flex items-center gap-2 fade-in">
-    <span class="w-2 h-2 rounded-full accent-bg"></span>
-    <span id="toast-msg"></span>
+      <div id="cadence-modal-status" class="p-3 rounded-xl t-input border t-border text-xs t-text leading-relaxed"></div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold t-text">¿Cuándo fue la última interacción real?</label>
+        <select id="cadence-days-ago" class="w-full t-input border t-border rounded-xl px-3 py-2 text-xs t-text focus-accent">
+          <option value="0">Hoy</option>
+          <option value="1">Ayer (hace 1 día)</option>
+          <option value="2">Hace 2 días</option>
+          <option value="3">Hace 3 días</option>
+          <option value="5">Hace 5 días</option>
+          <option value="7">Hace 7 días (1 semana)</option>
+          <option value="10">Hace 10 días</option>
+          <option value="14">Hace 14 días (2 semanas)</option>
+        </select>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold t-text">¿Quién inició esa conversación?</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="logCadenceInteraction('yo')" class="py-2.5 px-3 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition">
+            Inicié yo
+          </button>
+          <button type="button" onclick="logCadenceInteraction('otro')" class="py-2.5 px-3 rounded-xl t-elevated border t-border text-xs font-semibold t-text t-hover transition">
+            Inició él / ella
+          </button>
+        </div>
+        <p class="text-[10px] t-muted leading-relaxed">
+          Si llevas 2 o más inicios seguidos, Fulcro no te empujará a escribir en la ventana óptima: te recordará darle espacio para observar reciprocidad.
+        </p>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -900,7 +953,7 @@
         personal_notes: 'Notas personales de evolución', save: 'Guardar', review_history: 'Historial de Cortes de Caja',
         full_backup: 'Archivo físico en tu dispositivo (.json)', export_json: 'Guardar copia',
         known_tastes: 'Gustos y referencias registradas', cat_gifts: 'Obsequios', cat_notes: 'Dedicatorias', cat_plans: 'Planes y Salidas',
-        notifications: 'Notificaciones de Rango', lang_modal_title: 'Idioma y Registro',
+        notifications: 'Notificaciones y Ritmo', lang_modal_title: 'Idioma y Registro',
         select_lang: 'Idioma de la interfaz e IA', select_register: 'Estilo de lenguaje',
         reg_formal: 'Lenguaje Formal', reg_informal: 'Lenguaje Informal', done: 'Listo',
         appearance_title: 'Apariencia y Tema', appearance_sub: 'Delineado opuesto automático para contraste seguro',
@@ -930,7 +983,7 @@
         personal_notes: 'Personal growth notes', save: 'Save', review_history: 'Review History',
         full_backup: 'Local device file (.json)', export_json: 'Save copy',
         known_tastes: 'Known tastes & references', cat_gifts: 'Gifts', cat_notes: 'Notes', cat_plans: 'Plans & Dates',
-        notifications: 'Rank Notifications', lang_modal_title: 'Language & Register',
+        notifications: 'Notifications & Rhythm', lang_modal_title: 'Language & Register',
         select_lang: 'Interface & AI language', select_register: 'Language style',
         reg_formal: 'Formal', reg_informal: 'Informal', done: 'Done',
         appearance_title: 'Appearance & Theme', appearance_sub: 'Automatic opposite outline for safe contrast',
@@ -1274,6 +1327,179 @@
       }
       const initial = (profile.name || '?').trim().charAt(0).toUpperCase();
       return `<div class="${sizeClass} rounded-full accent-soft-bg accent-text font-bold ${textClass} flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>`;
+    }
+
+    // =========================================================================
+    // 3B. CADENCIA ORGÁNICA (ANTI-RACHA CALIBRADA POR RANGO)
+    // =========================================================================
+    const CADENCE_RULES = {
+      conocido: { restMax: 6, optMin: 7, optMax: 14, prolongedMin: 15, isPartner: false, label: 'Respiro 1–6d · Ventana óptima 7–14d · Silencio +15d' },
+      amistad:  { restMax: 4, optMin: 5, optMax: 13, prolongedMin: 14, isPartner: false, label: 'Respiro 1–4d · Ventana óptima 5–13d · Silencio +14d' },
+      ligue:    { restMax: 1, optMin: 2, optMax: 6,  prolongedMin: 7,  isPartner: false, label: 'Respiro 1d · Ventana óptima 2–6d · Silencio +7d' },
+      pareja:   { restMax: 3, optMin: 4, optMax: 9,  prolongedMin: 10, isPartner: true,  label: 'Respiro 1–3d · Check-in óptimo 4–9d · Revisión +10d' },
+      familiar: { restMax: 6, optMin: 7, optMax: 19, prolongedMin: 20, isPartner: false, label: 'Respiro 1–6d · Ventana óptima 7–19d · Silencio +20d' }
+    };
+
+    function ensureProfileCadence(p) {
+      if (!p) return null;
+      if (!p.cadence || typeof p.cadence !== 'object') {
+        p.cadence = {
+          lastContactAt: null,
+          lastInitiator: null,
+          consecutiveSelfInitiations: 0,
+          snoozedUntil: null
+        };
+      }
+      return p.cadence;
+    }
+
+    function getCadenceStatus(p) {
+      const rule = CADENCE_RULES[p?.relation] || CADENCE_RULES.conocido;
+      const cad = ensureProfileCadence(p);
+      if (!cad || !cad.lastContactAt) {
+        return {
+          state: 'unset',
+          days: null,
+          rule,
+          label: 'Sin registro',
+          shortLabel: 'Sin registro',
+          hint: 'Registra tu última interacción para activar el ritmo orgánico.',
+          notify: false,
+          pillStyle: 't-elevated t-muted border t-border'
+        };
+      }
+
+      const days = Math.max(0, Math.floor((Date.now() - cad.lastContactAt) / 86400000));
+      const selfStreak = cad.consecutiveSelfInitiations || 0;
+      const isSnoozed = !!(cad.snoozedUntil && Date.now() < cad.snoozedUntil);
+
+      if (days <= rule.restMax) {
+        return {
+          state: 'rest',
+          days,
+          rule,
+          label: `En respiro · ${days === 0 ? 'hoy' : days + 'd'}`,
+          shortLabel: 'En respiro',
+          hint: rule.isPartner
+            ? 'Buen ritmo. Disfruta el vínculo sin sobreanalizar hoy.'
+            : 'Buen ritmo. Deja que la conversación respire; no hace falta forzar contacto.',
+          notify: false,
+          pillStyle: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+        };
+      }
+
+      if (days >= rule.optMin && days <= rule.optMax) {
+        if (!rule.isPartner && selfStreak >= 2) {
+          return {
+            state: 'wait_turn',
+            days,
+            rule,
+            label: `Su turno · ${days}d`,
+            shortLabel: 'Su turno',
+            hint: `Llevas ${selfStreak} inicios seguidos con ${p.name}. Mantén el espacio y observa si toma la iniciativa.`,
+            notify: !isSnoozed,
+            pillStyle: 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+          };
+        }
+        return {
+          state: 'optimal',
+          days,
+          rule,
+          label: `Ventana óptima · ${days}d`,
+          shortLabel: 'Ventana óptima',
+          hint: rule.isPartner
+            ? `Han pasado ${days} días desde tu último check-in. Buen momento para revisar el pulso del vínculo.`
+            : `Han pasado ${days} días. Ventana ideal (${rule.optMin}–${rule.optMax}d) para retomar breve y sin presión.`,
+          notify: !isSnoozed,
+          pillStyle: 'accent-soft-bg accent-text'
+        };
+      }
+
+      if (!rule.isPartner && selfStreak >= 2) {
+        return {
+          state: 'wait_turn',
+          days,
+          rule,
+          label: `Silencio (${days}d) · Su turno`,
+          shortLabel: 'Su turno',
+          hint: `Van ${days} días sin respuesta tras ${selfStreak} inicios tuyos seguidos. No persigas; evalúa reciprocidad.`,
+          notify: !isSnoozed,
+          pillStyle: 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+        };
+      }
+
+      return {
+        state: 'prolonged',
+        days,
+        rule,
+        label: `Silencio prolongado · ${days}d`,
+        shortLabel: `Silencio ${days}d`,
+        hint: `Han pasado ${days} días sin contacto con ${p.name}. Decide si retomas con ligereza o sueltas.`,
+        notify: !isSnoozed,
+        pillStyle: 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+      };
+    }
+
+    let cadenceModalProfileId = null;
+
+    function openCadenceModal(profileId = null) {
+      const p = profileId ? state.profiles.find(x => x.id === profileId) : getActiveProfile();
+      if (!p) { showToast('Crea o selecciona un expediente primero.'); return; }
+      cadenceModalProfileId = p.id;
+      const r = RANKS[p.relation] || RANKS.conocido;
+      const st = getCadenceStatus(p);
+      document.getElementById('cadence-modal-name').textContent = p.name;
+      document.getElementById('cadence-modal-rule').textContent = `${r.rankName} (${r.relLabel}) · ${st.rule.label}`;
+      const turnInfo = p.cadence?.lastInitiator
+        ? `<div class="mt-1.5 text-[11px] t-muted">Último inicio: <strong class="t-text">${p.cadence.lastInitiator === 'yo' ? 'Tú' : p.name}</strong>${p.cadence.consecutiveSelfInitiations >= 2 ? ` (${p.cadence.consecutiveSelfInitiations} seguidos)` : ''}</div>`
+        : '';
+      document.getElementById('cadence-modal-status').innerHTML = `
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.pillStyle}">${escapeHtml(st.label)}</span>
+        </div>
+        <div>${escapeHtml(st.hint)}</div>
+        ${turnInfo}
+      `;
+      const sel = document.getElementById('cadence-days-ago');
+      if (sel) sel.value = '0';
+      openModal('modal-cadence');
+    }
+
+    function logCadenceInteraction(initiator) {
+      const p = state.profiles.find(x => x.id === cadenceModalProfileId) || getActiveProfile();
+      if (!p) return;
+      const cad = ensureProfileCadence(p);
+      const daysAgo = Number(document.getElementById('cadence-days-ago')?.value || 0);
+      cad.lastContactAt = Date.now() - (daysAgo * 86400000);
+      cad.lastInitiator = initiator;
+      cad.snoozedUntil = null;
+      if (initiator === 'yo') {
+        cad.consecutiveSelfInitiations = (cad.consecutiveSelfInitiations || 0) + 1;
+      } else {
+        cad.consecutiveSelfInitiations = 0;
+      }
+      saveState();
+      closeAllModals();
+      renderAll();
+      showToast(initiator === 'yo'
+        ? `Interacción registrada con ${p.name} (iniciaste tú).`
+        : `Interacción registrada con ${p.name} (inició ${p.name}).`);
+    }
+
+    function snoozeCadenceNotification(profileId) {
+      const p = state.profiles.find(x => x.id === profileId);
+      if (!p) return;
+      const cad = ensureProfileCadence(p);
+      cad.snoozedUntil = Date.now() + (2 * 86400000);
+      saveState();
+      renderNotificationBadge();
+      openNotificationsModal();
+      showToast(`Recordatorio de ${p.name} pospuesto 2 días.`);
+    }
+
+    function openProfileFromNotification(profileId) {
+      closeAllModals();
+      selectProfile(profileId);
     }
 
     // =========================================================================
@@ -1721,6 +1947,10 @@
       list.innerHTML = state.profiles.map(p => {
         const active = state.activeSpace === 'expedientes' && p.id === state.activeProfileId;
         const rank = RANKS[p.relation] || RANKS.amistad;
+        const cadSt = getCadenceStatus(p);
+        const cadDot = cadSt.notify
+          ? `<span class="w-1.5 h-1.5 rounded-full ${cadSt.state === 'prolonged' ? 'bg-rose-400' : cadSt.state === 'wait_turn' ? 'bg-amber-400' : 'accent-bg'} shrink-0" title="${escapeHtml(cadSt.label)}"></span>`
+          : '';
         return `
           <button onclick="selectProfile('${p.id}')"
             class="w-full p-2 rounded-xl border text-left transition flex items-center gap-2.5 ${active ? 't-elevated contrast-ring' : 't-input t-border t-hover'}">
@@ -1729,6 +1959,7 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-semibold t-text truncate">${escapeHtml(p.name)}</span>
                 ${renderRankBadge(p.relation, 'w-4 h-4')}
+                ${cadDot}
               </div>
               <div class="flex items-center justify-between text-[10px] t-muted mt-0.5">
                 <span>${rank.rankName}</span>
@@ -1792,6 +2023,17 @@
       const text = document.getElementById('balance-value-text');
       if (fill) fill.style.width = `${p.balance}%`;
       if (text) text.textContent = `${p.balance}%`;
+      renderCadenceStrip(p);
+    }
+
+    function renderCadenceStrip(p) {
+      const pill = document.getElementById('cadence-pill');
+      const hint = document.getElementById('cadence-hint');
+      if (!pill || !hint || !p) return;
+      const st = getCadenceStatus(p);
+      pill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${st.pillStyle}`;
+      pill.textContent = st.label;
+      hint.textContent = st.hint;
     }
 
     function renderExpedienteTabs() {
@@ -1818,9 +2060,11 @@
     function renderNotificationBadge() {
       const badge = document.getElementById('notif-badge');
       if (!badge) return;
-      const pendingCount = (state.profiles || []).filter(p => p && p.pendingUpgrade).length;
-      if (pendingCount > 0) {
-        badge.textContent = String(pendingCount);
+      const upgradeCount = (state.profiles || []).filter(p => p && p.pendingUpgrade).length;
+      const cadenceCount = (state.profiles || []).filter(p => p && getCadenceStatus(p).notify).length;
+      const total = upgradeCount + cadenceCount;
+      if (total > 0) {
+        badge.textContent = String(total);
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
@@ -1942,6 +2186,12 @@
         avatar: newProfileAvatarBase64 || '',
         balance: 50,
         pendingUpgrade: null,
+        cadence: {
+          lastContactAt: null,
+          lastInitiator: null,
+          consecutiveSelfInitiations: 0,
+          snoozedUntil: null
+        },
         radar: { Reciprocidad: 5, Apertura: 5, Limites: 5, Reactividad: 5, Inversion: 5 },
         learned: [],
         voiceStyle: '',
@@ -2056,26 +2306,59 @@ Regla de calibración: evita sobreinvertir si el balance es menor a 65% o si es 
     function openNotificationsModal() {
       const list = document.getElementById('notifications-list');
       if (list) {
-        const pending = (state.profiles || []).filter(p => p && p.pendingUpgrade);
-        list.innerHTML = pending.length
-          ? pending.map(p => {
-              const targetRank = RANKS[p.pendingUpgrade];
-              return `
-                <div class="p-3 rounded-xl t-input border t-border space-y-2.5 text-xs">
-                  <div class="flex items-center gap-2.5">
-                    ${renderRankBadge(p.pendingUpgrade, 'w-8 h-8')}
-                    <div>
-                      <div class="font-semibold t-text">${escapeHtml(p.name)} califica para ${targetRank ? targetRank.rankName + ' (' + targetRank.relLabel + ')' : 'nuevo rango'}</div>
-                      <div class="text-[11px] t-muted">Balance actual: ${p.balance}%</div>
-                    </div>
+        const pendingUpgrades = (state.profiles || []).filter(p => p && p.pendingUpgrade);
+        const cadenceAlerts = (state.profiles || [])
+          .map(p => ({ p, st: getCadenceStatus(p) }))
+          .filter(item => item.st.notify);
+
+        let html = '';
+
+        if (pendingUpgrades.length) {
+          html += `<div class="text-[10px] font-semibold uppercase tracking-wider t-muted">Ascensos de rango</div>`;
+          html += pendingUpgrades.map(p => {
+            const targetRank = RANKS[p.pendingUpgrade];
+            return `
+              <div class="p-3 rounded-xl t-input border t-border space-y-2.5 text-xs">
+                <div class="flex items-center gap-2.5">
+                  ${renderRankBadge(p.pendingUpgrade, 'w-8 h-8')}
+                  <div>
+                    <div class="font-semibold t-text">${escapeHtml(p.name)} califica para ${targetRank ? targetRank.rankName + ' (' + targetRank.relLabel + ')' : 'nuevo rango'}</div>
+                    <div class="text-[11px] t-muted">Balance actual: ${p.balance}%</div>
                   </div>
-                  <div class="flex justify-end gap-2">
-                    <button onclick="dismissNotification('${p.id}')" class="px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] t-text">Más tarde</button>
-                    <button onclick="acceptRankUpgrade('${p.id}')" class="px-3 py-1 rounded-lg accent-bg text-[11px] font-semibold">Ascender</button>
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button onclick="dismissNotification('${p.id}')" class="px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] t-text">Más tarde</button>
+                  <button onclick="acceptRankUpgrade('${p.id}')" class="px-3 py-1 rounded-lg accent-bg text-[11px] font-semibold">Ascender</button>
+                </div>
+              </div>`;
+          }).join('');
+        }
+
+        if (cadenceAlerts.length) {
+          html += `<div class="text-[10px] font-semibold uppercase tracking-wider t-muted ${pendingUpgrades.length ? 'pt-2' : ''}">Ritmo Orgánico (Anti-Racha)</div>`;
+          html += cadenceAlerts.map(({ p, st }) => `
+            <div class="p-3 rounded-xl t-input border t-border space-y-2.5 text-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${renderAvatarHtml(p, 'w-8 h-8', 'text-[11px]')}
+                  <div class="min-w-0">
+                    <div class="font-semibold t-text truncate">${escapeHtml(p.name)}</div>
+                    <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.pillStyle}">${escapeHtml(st.label)}</span>
                   </div>
-                </div>`;
-            }).join('')
-          : `<p class="text-xs t-muted text-center py-4">No tienes notificaciones pendientes de rango.</p>`;
+                </div>
+                ${renderRankBadge(p.relation, 'w-5 h-5')}
+              </div>
+              <p class="text-[11px] t-muted leading-relaxed">${escapeHtml(st.hint)}</p>
+              <div class="flex flex-wrap justify-end gap-1.5">
+                <button onclick="snoozeCadenceNotification('${p.id}')" class="px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] t-muted t-hover">Posponer 2d</button>
+                <button onclick="openCadenceModal('${p.id}')" class="px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] t-text t-hover">Registrar</button>
+                <button onclick="openProfileFromNotification('${p.id}')" class="px-3 py-1 rounded-lg accent-bg text-[11px] font-semibold">Abrir</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        list.innerHTML = html || `<p class="text-xs t-muted text-center py-4">Todo en calma. No tienes ascensos ni ventanas pendientes hoy.</p>`;
       }
       openModal('modal-notifications');
     }
@@ -2192,6 +2475,10 @@ REGLAS ANTI-EXTREMOS (INQUEBRANTABLES):
       const activeAlerts = (p.conflicts || []).filter(c => c.status === 'activos').map(c => c.title).join('; ') || 'Ninguna';
       const learnedStr = (p.learned || []).slice(0, 6).join(' | ') || 'Sin patrones registrados aún';
       const voiceStr = p.voiceStyle ? p.voiceStyle : 'Aún en calibración automática (imita el tono y longitud de los mensajes del usuario).';
+      const cadSt = getCadenceStatus(p);
+      const cadenceStr = cadSt.days === null
+        ? 'Sin fecha registrada'
+        : `${cadSt.label} (${cadSt.hint}) · Inicios seguidos del usuario: ${p.cadence?.consecutiveSelfInitiations || 0}`;
 
       if (mode === 'simulator') {
         return `Modo SIMULADOR EN PERSONA.
@@ -2230,6 +2517,7 @@ EXPEDIENTE ACTIVO:
 - Patrones observados: ${learnedStr}
 - Alertas activas: ${activeAlerts}
 - Estilo de voz del usuario con esta persona: ${voiceStr}
+- Ritmo orgánico (anti-racha): ${cadenceStr}
 
 ${modeGuidance}`;
     }
