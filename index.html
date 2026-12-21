@@ -286,10 +286,10 @@
           <div id="cadence-strip" class="pt-2 border-t t-border flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div class="flex items-center gap-2 min-w-0">
               <span id="cadence-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold t-elevated border t-border t-muted shrink-0">Sin registro</span>
-              <span id="cadence-hint" class="t-muted truncate">Registra tu última interacción para activar el ritmo orgánico.</span>
+              <span id="cadence-hint" class="t-muted truncate">Se actualiza automáticamente con IA al conversar, o puedes ajustarlo manualmente.</span>
             </div>
             <button onclick="openCadenceModal()" class="px-2.5 py-1 rounded-lg t-elevated border t-border text-[11px] font-semibold t-text t-hover transition shrink-0">
-              Registrar interacción
+              Ajustar / Registrar
             </button>
           </div>
         </div>
@@ -922,11 +922,17 @@
           </button>
         </div>
         <p class="text-[10px] t-muted leading-relaxed">
-          Si llevas 2 o más inicios seguidos, Fulcro no te empujará a escribir en la ventana óptima: te recordará darle espacio para observar reciprocidad.
+          Fulcro ajusta este ritmo automáticamente al leer tus chats y capturas, pero puedes corregirlo aquí cuando quieras. Si llevas 2 o más inicios seguidos, te recordará darle espacio para observar reciprocidad.
         </p>
       </div>
     </div>
 
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl t-card border t-border shadow-xl text-xs font-medium t-text flex items-center gap-2 fade-in">
+    <span class="w-2 h-2 rounded-full accent-bg"></span>
+    <span id="toast-msg"></span>
   </div>
 
   <script>
@@ -1363,7 +1369,7 @@
           rule,
           label: 'Sin registro',
           shortLabel: 'Sin registro',
-          hint: 'Registra tu última interacción para activar el ritmo orgánico.',
+          hint: 'Se activa automáticamente al contar tu última interacción en el chat o al registrarla.',
           notify: false,
           pillStyle: 't-elevated t-muted border t-border'
         };
@@ -1448,37 +1454,51 @@
       cadenceModalProfileId = p.id;
       const r = RANKS[p.relation] || RANKS.conocido;
       const st = getCadenceStatus(p);
-      document.getElementById('cadence-modal-name').textContent = p.name;
-      document.getElementById('cadence-modal-rule').textContent = `${r.rankName} (${r.relLabel}) · ${st.rule.label}`;
-      const turnInfo = p.cadence?.lastInitiator
-        ? `<div class="mt-1.5 text-[11px] t-muted">Último inicio: <strong class="t-text">${p.cadence.lastInitiator === 'yo' ? 'Tú' : p.name}</strong>${p.cadence.consecutiveSelfInitiations >= 2 ? ` (${p.cadence.consecutiveSelfInitiations} seguidos)` : ''}</div>`
-        : '';
-      document.getElementById('cadence-modal-status').innerHTML = `
-        <div class="flex items-center gap-2 mb-1">
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.pillStyle}">${escapeHtml(st.label)}</span>
-        </div>
-        <div>${escapeHtml(st.hint)}</div>
-        ${turnInfo}
-      `;
-      const sel = document.getElementById('cadence-days-ago');
-      if (sel) sel.value = '0';
+      const nameEl = document.getElementById('cadence-modal-name');
+      const ruleEl = document.getElementById('cadence-modal-rule');
+      const statusEl = document.getElementById('cadence-modal-status');
+      const selectEl = document.getElementById('cadence-days-ago');
+
+      if (nameEl) nameEl.textContent = p.name;
+      if (ruleEl) ruleEl.textContent = `${r.rankName} (${r.relLabel}) · ${st.rule.label}`;
+      if (statusEl) {
+        statusEl.innerHTML = `<div class="font-semibold t-text mb-1">${escapeHtml(st.label)}</div><div class="t-muted">${escapeHtml(st.hint)}</div>`;
+      }
+      if (selectEl) selectEl.value = '0';
       openModal('modal-cadence');
+    }
+
+    function applyCadenceUpdate(p, { daysAgo = 0, initiator = 'desconocido', source = 'manual' }) {
+      if (!p) return false;
+      const cad = ensureProfileCadence(p);
+      const safeDays = Math.max(0, Math.min(365, Math.round(Number(daysAgo) || 0)));
+      const prevTs = cad.lastContactAt || 0;
+      const newTs = Date.now() - (safeDays * 86400000);
+      const isSameDayRepeat = source === 'ia' && prevTs && Math.abs(newTs - prevTs) < 12 * 3600000 && cad.lastInitiator === initiator;
+
+      cad.lastContactAt = newTs;
+      cad.snoozedUntil = null;
+      cad.lastUpdatedBy = source;
+
+      if (initiator === 'yo') {
+        cad.lastInitiator = 'yo';
+        if (!isSameDayRepeat) {
+          cad.consecutiveSelfInitiations = (cad.consecutiveSelfInitiations || 0) + 1;
+        }
+      } else if (initiator === 'otro') {
+        cad.lastInitiator = 'otro';
+        cad.consecutiveSelfInitiations = 0;
+      }
+
+      saveState();
+      return true;
     }
 
     function logCadenceInteraction(initiator) {
       const p = state.profiles.find(x => x.id === cadenceModalProfileId) || getActiveProfile();
       if (!p) return;
-      const cad = ensureProfileCadence(p);
       const daysAgo = Number(document.getElementById('cadence-days-ago')?.value || 0);
-      cad.lastContactAt = Date.now() - (daysAgo * 86400000);
-      cad.lastInitiator = initiator;
-      cad.snoozedUntil = null;
-      if (initiator === 'yo') {
-        cad.consecutiveSelfInitiations = (cad.consecutiveSelfInitiations || 0) + 1;
-      } else {
-        cad.consecutiveSelfInitiations = 0;
-      }
-      saveState();
+      applyCadenceUpdate(p, { daysAgo, initiator, source: 'manual' });
       closeAllModals();
       renderAll();
       showToast(initiator === 'yo'
@@ -2499,7 +2519,7 @@ Idioma: ${langName}. No rompas el personaje hasta que te pidan evaluación.`;
 - Sé conciso, claro y accionable. Evita rellenos largos.`;
       } else if (mode === 'voice') {
         modeGuidance = 'Tu única tarea es perfilar con precisión clínica y natural cómo escribe y habla el usuario con esta persona. Devuelve solo 2 a 3 líneas limpias, sin encabezados ni listas.';
-      } else if (mode === 'sync' || mode === 'tactic') {
+      } else if (mode === 'sync' || mode === 'tactic' || mode === 'cadence') {
         modeGuidance = 'Devuelve EXCLUSIVAMENTE JSON válido sin bloques markdown ni texto adicional.';
       }
 
@@ -2622,6 +2642,7 @@ ${modeGuidance}`;
         p.messages.push({ role: 'ai', text: reply || 'Sin respuesta.' });
         if (!state.simulatorMode) {
           maybeAutoRefreshVoiceStyle(p, !!imgToSend);
+          inferCadenceWithAI(p, userPrompt, imgToSend);
         }
       } catch (e) {
         p.messages.push({ role: 'ai', text: 'Configura tu **Gemini API Key** en el icono de candado (arriba a la derecha) para responder con IA.' });
@@ -2687,6 +2708,36 @@ ${modeGuidance}`;
       }
     }
 
+    async function inferVoiceStyleWithAI(p, silent = false) {
+      if (!p) return;
+      const apiKey = (state.settings.apiKey || readSavedApiKey() || '').trim();
+      if (!apiKey) return;
+      const userSamples = (p.messages || [])
+        .filter(m => m.role === 'user' && m.text)
+        .slice(-10)
+        .map(m => `- ${m.text}`)
+        .join('\n');
+      if (!userSamples) return;
+
+      try {
+        const prompt = `Analiza estas muestras reales de cómo escribe y responde por instinto el usuario en el expediente de ${p.name} (estilo previo: "${p.voiceStyle || 'sin definir'}").
+Redacta en 2 a 3 líneas claras su perfil de estilo de voz actual (longitud de mensajes, tono, nivel de formalidad, uso de humor/modismos y muletillas o signos).
+Muestras del usuario:\n${userSamples}`;
+        const reply = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'voice'));
+        if (reply && reply.trim()) {
+          p.voiceStyle = reply.replace(/\s+/g, ' ').trim();
+          saveState();
+          if (state.activeSpace === 'expedientes' && getActiveProfile()?.id === p.id && state.activeTab === 'perfil') {
+            const voiceInput = document.getElementById('voice-style-input');
+            if (voiceInput) voiceInput.value = p.voiceStyle;
+          }
+          if (!silent) showToast('Estilo de voz calibrado automáticamente.');
+        }
+      } catch (e) {
+        // Actualización silenciosa en segundo plano
+      }
+    }
+
     function maybeAutoRefreshVoiceStyle(p, hadImage = false) {
       if (!p) return;
       const userMsgsCount = (p.messages || []).filter(m => m.role === 'user').length;
@@ -2695,47 +2746,43 @@ ${modeGuidance}`;
       }
     }
 
-    async function inferVoiceStyleWithAI(p, silent = true) {
+    async function inferCadenceWithAI(p, latestUserText, imageBase64 = null) {
       if (!p) return;
       const apiKey = (state.settings.apiKey || readSavedApiKey() || '').trim();
       if (!apiKey) return;
       try {
-        const userSamples = (p.messages || [])
-          .filter(m => m.role === 'user')
-          .slice(-12)
-          .map(m => `- ${m.hasImage ? '[Con captura] ' : ''}${m.text}`)
-          .join('\n');
-        if (!userSamples) return;
+        const prompt = `Analiza el último mensaje del usuario (y la captura si existe) sobre su relación con ${p.name}.
+Determina si reporta una interacción real ocurrida (mensaje, llamada o encuentro en persona).
+Reglas estrictas:
+- Pon "detected": true SOLO si el usuario cuenta una interacción real que acaba de pasar o pasó hace unos días, o adjunta una captura de chat con ${p.name}.
+- Pon "detected": false si solo hace una pregunta hipotética, reflexiona o pide consejo sin reportar un contacto concreto.
+- "daysAgo": número entero de días desde la interacción (0 = hoy/ahorita, 1 = ayer, 2 = hace 2 días, etc.).
+- "initiator": "yo" si el usuario inició el contacto, "otro" si ${p.name} lo inició, o "desconocido" si no se especifica.
+Devuelve EXCLUSIVAMENTE este JSON:
+{"detected": false, "daysAgo": 0, "initiator": "desconocido"}
 
-        const extraContext = [
-          `Patrones: ${(p.learned || []).join(' | ') || 'Ninguno'}`,
-          `Gustos registrados: ${(p.tastes || []).join(', ') || 'Ninguno'}`,
-          `Alertas: ${(p.conflicts || []).map(c => c.title).join(', ') || 'Ninguna'}`,
-          `Tácticas: ${(p.tactics || []).map(tObj => tObj.title).join(', ') || 'Ninguna'}`,
-          `Perfil de voz previo: ${p.voiceStyle || 'Sin definir aún'}`
-        ].join('\n');
+Mensaje del usuario:
+${latestUserText}`;
 
-        const prompt = `Analiza cómo escribe, habla y reacciona por instinto el usuario con ${p.name} usando sus mensajes, capturas, borradores del simulador y el contexto del expediente.
-Redacta en 2 a 3 líneas claras (sin títulos ni viñetas) el perfil textual exacto de su estilo de voz: extensión habitual, nivel de formalidad/modismos, uso de signos o humor, ritmo emocional y tendencia al poner límites o responder bajo presión.
-
-Muestras del usuario:
-${userSamples}
-
-Contexto adicional del expediente:
-${extraContext}`;
-
-        const inferred = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'voice'));
-        const clean = (inferred || '').replace(/\s+/g, ' ').trim();
-        if (clean) {
-          p.voiceStyle = clean;
-          saveState();
-          if (state.activeSpace === 'expedientes' && state.activeTab === 'perfil' && getActiveProfile()?.id === p.id) {
-            renderPerfil();
+        const raw = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'cadence'), {
+          imageBase64,
+          responseMimeType: 'application/json'
+        });
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.detected === true && typeof parsed.daysAgo === 'number') {
+          const init = ['yo', 'otro', 'desconocido'].includes(parsed.initiator) ? parsed.initiator : 'desconocido';
+          applyCadenceUpdate(p, { daysAgo: parsed.daysAgo, initiator: init, source: 'ia' });
+          renderSidebarProfiles();
+          renderNotificationBadge();
+          if (state.activeSpace === 'expedientes' && getActiveProfile()?.id === p.id) {
+            renderCadenceStrip(p);
           }
-          if (!silent) showToast('Estilo de voz actualizado automáticamente.');
+          const whenLbl = parsed.daysAgo === 0 ? 'hoy' : `hace ${Math.round(parsed.daysAgo)}d`;
+          const whoLbl = init === 'yo' ? ' · iniciaste tú' : init === 'otro' ? ` · inició ${p.name}` : '';
+          showToast(`Ritmo actualizado por IA (${whenLbl}${whoLbl}).`);
         }
       } catch (e) {
-        // Actualización silenciosa en segundo plano
+        // Detección silenciosa en segundo plano
       }
     }
 
@@ -2754,7 +2801,7 @@ ${extraContext}`;
         const transcript = (p.messages || []).slice(-14).map(m => `${m.role === 'user' ? 'Usuario' : 'Fulcro'}: ${m.text}`).join('\n');
         const extraTools = `Gustos: ${(p.tastes || []).join(', ') || 'Ninguno'} | Alertas: ${(p.conflicts || []).map(c => c.title).join(', ') || 'Ninguna'} | Tácticas: ${(p.tactics || []).map(x => x.title).join(', ') || 'Ninguna'}`;
         const prompt = `Analiza este historial y herramientas del expediente de ${p.name} y devuelve EXCLUSIVAMENTE un JSON válido con esta estructura exacta:
-{"balance": 0-100, "radar": {"Reciprocidad": 1-10, "Apertura": 1-10, "Limites": 1-10, "Reactividad": 1-10, "Inversion": 1-10}, "newPattern": "un patrón breve observado o cadena vacía", "voiceStyle": "descripción textual breve en 2 líneas de cómo escribe y habla el usuario con esta persona según sus mensajes, capturas y respuestas por instinto"}
+{"balance": 0-100, "radar": {"Reciprocidad": 1-10, "Apertura": 1-10, "Limites": 1-10, "Reactividad": 1-10, "Inversion": 1-10}, "newPattern": "un patrón breve observado o cadena vacía", "voiceStyle": "descripción textual breve en 2 líneas de cómo escribe y habla el usuario con esta persona según sus mensajes, capturas y respuestas por instinto", "cadence": {"detected": true/false, "daysAgo": 0, "initiator": "yo"|"otro"|"desconocido"}}
 Contexto de herramientas: ${extraTools}
 Historial:\n${transcript}`;
         const raw = await callGeminiAPI(prompt, buildFulcroSystemInstruction(p, 'sync'), { responseMimeType: 'application/json' });
@@ -2777,6 +2824,10 @@ Historial:\n${transcript}`;
         }
         if (parsed.voiceStyle && typeof parsed.voiceStyle === 'string' && parsed.voiceStyle.trim()) {
           p.voiceStyle = parsed.voiceStyle.replace(/\s+/g, ' ').trim();
+        }
+        if (parsed.cadence && parsed.cadence.detected === true && typeof parsed.cadence.daysAgo === 'number') {
+          const init = ['yo', 'otro', 'desconocido'].includes(parsed.cadence.initiator) ? parsed.cadence.initiator : 'desconocido';
+          applyCadenceUpdate(p, { daysAgo: parsed.cadence.daysAgo, initiator: init, source: 'ia' });
         }
         const curRank = RANKS[p.relation];
         const userAvg = state.profiles.length
